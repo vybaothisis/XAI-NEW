@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>XAI-IDS · Security Operations Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23338ced' d='M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5z'/%3E%3C/svg%3E"/>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b0f14;--panel:#151a21;--panel2:#1b222b;--panel3:#232c38;--line:#262e39;--line2:#323b48;
+  --fg:#e6edf3;--fg2:#c4ccd6;--mut:#9aa4b0;--dim:#6b7684;
+  --acc:#338ced;--acc-weak:rgba(51,140,237,.15);
+  /* categorical slots 1-4 (dark), validated on #151a21: one fixed colour per attack class */
+  --c-DoS:#338ced;--c-PortScan:#e76624;--c-BruteForce:#00a888;--c-WebAttack:#d28e05;--c-BENIGN:#7d8590;
+  /* status palette: severity + triage, always shown with a colour mark and a label */
+  --s-critical:#dc3c3d;--s-high:#f18a59;--s-medium:#fbb315;--s-low:#7d8590;--s-good:#0aac23;
+  /* diverging pair for SHAP/LIME contributions */
+  --pos:#eb6263;--neg:#338ced;
+  --grid:#222a35;--axis:#3a4350;--hover:rgba(255,255,255,.045);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:13.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--acc)}
+button{font:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
+.muted{color:var(--mut)} .dim{color:var(--dim)} .small{font-size:12px} .num{font-variant-numeric:tabular-nums}
+.boot{display:grid;place-items:center;height:100vh;color:var(--mut)}
+
+/* shell */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:11px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.brand b{font-size:15px;letter-spacing:.3px;display:block}.brand small{color:var(--mut);font-size:11px}
+.nav{padding:8px;flex:1;overflow:auto}
+.nav .sec{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.9px;padding:14px 12px 6px;font-weight:600}
+.nav a{display:flex;align-items:center;gap:11px;padding:8px 12px;border-radius:8px;color:var(--fg2);cursor:pointer;margin:1px 0;user-select:none}
+.nav a svg{color:var(--mut);flex:none}
+.nav a:hover{background:var(--panel2);color:var(--fg)}
+.nav a.on{background:var(--acc-weak);color:#fff}.nav a.on svg{color:var(--acc)}
+.nav .cnt{margin-left:auto;font-size:11px;background:var(--s-critical);color:#fff;border-radius:9px;padding:0 7px;font-weight:700;font-variant-numeric:tabular-nums}
+.side-foot{border-top:1px solid var(--line);padding:12px 16px;font-size:12px;color:var(--mut);display:grid;gap:6px}
+.side-foot .r{display:flex;align-items:center;gap:8px}
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:11px 22px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.top h1{font-size:17px;margin:0;font-weight:650}
+.top .crumb{color:var(--dim);font-size:12px;display:block;line-height:1.1}
+.top .sp{flex:1}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.seg button{background:none;border:0;color:var(--mut);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+.seg button:hover{color:var(--fg)}
+.seg button.on{background:var(--panel3);color:var(--fg)}
+.seg button i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.pill-btn{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--mut)}
+.pill-btn:hover{color:var(--fg)}
+.pill-btn.on{color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);display:inline-block;flex:none}
+.dot.ok{background:var(--s-good)}.dot.bad{background:var(--s-critical)}.dot.warn{background:var(--s-medium)}
+.pill-btn.on .dot,.dot.pulse{background:var(--s-good)}
+.clock{font-variant-numeric:tabular-nums;color:var(--fg2);font-size:12.5px}
+.bell{position:relative}
+.bell b{position:absolute;top:-6px;right:-6px;background:var(--s-critical);color:#fff;font-size:10px;border-radius:9px;padding:0 5px;min-width:16px;text-align:center}
+.content{padding:18px 22px 48px;display:grid;gap:14px}
+
+/* cards & layout */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0;display:flex;flex-direction:column}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 16px 0}
+.card-h h3{margin:0;font-size:14px;font-weight:620}
+.card-h p{margin:2px 0 0;color:var(--mut);font-size:12px}
+.card-b{padding:12px 16px 16px;flex:1}
+.card-b0{padding:10px 0 4px;flex:1;overflow:auto}
+.g2{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:14px}
+.g2b{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:14px}
+.gh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:1250px){.g2,.g3,.g2b,.gh{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-width:0}
+.kpi.click{cursor:pointer}.kpi.click:hover{border-color:var(--line2);background:#171d25}
+.kpi-h{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:12px}
+.kpi-h svg{color:var(--dim)}
+.kpi-v{font-size:26px;font-weight:700;margin:4px 0 2px;letter-spacing:-.3px;white-space:nowrap}
+.kpi-v small{font-size:13px;color:var(--mut);font-weight:500}
+.kpi-s{color:var(--mut);font-size:12px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.target{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;color:var(--fg2)}
+.note{color:var(--mut);font-size:12px;margin-top:10px}
+
+/* tags & badges */
+.tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11.5px;font-weight:650;color:#fff;white-space:nowrap}
+.sev{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--fg2);white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2);white-space:nowrap}
+.st i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.sevsq{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none}
+.role{margin-left:6px;font-size:10.5px;color:var(--s-high);border:1px solid rgba(241,138,89,.35);padding:0 5px;border-radius:5px;font-family:system-ui}
+.src{font-size:11.5px;color:var(--mut);border:1px solid var(--line2);padding:0 6px;border-radius:5px;white-space:nowrap}
+.okpill,.badpill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:7px;font-size:12px;font-weight:700}
+.okpill{background:rgba(10,172,35,.14);color:#53c556}.badpill{background:rgba(220,60,61,.16);color:#f08a8a}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:12.8px}
+.tbl th{text-align:left;color:var(--mut);font-weight:550;font-size:11.5px;padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel);z-index:1}
+.tbl td{padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.click{cursor:pointer}.tbl tbody tr:hover td{background:var(--hover)}
+.tbl tr.sel td{background:rgba(51,140,237,.08)}
+.tbl td.mono{white-space:nowrap}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .empty{color:var(--mut);text-align:center;padding:26px}
+.tbl th.sort{cursor:pointer}.tbl th.sort:hover{color:var(--fg)}
+.port{color:var(--dim)}
+.why{color:var(--mut);max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck{width:30px}
+input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:pointer}
+.confb{display:inline-flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.confb span{display:inline-block;width:44px;height:5px;border-radius:3px;background:var(--panel3);overflow:hidden}
+.confb span i{display:block;height:100%;background:var(--fg2);border-radius:3px}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--acc);color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.btn.ghost{background:var(--panel2);color:var(--fg);border:1px solid var(--line2)}
+.btn.danger{background:#7a1f20;color:#fff}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.stop{background:var(--s-critical)}
+.inp,select,textarea{background:var(--panel2);color:var(--fg);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;outline:none}
+.inp:focus,select:focus,textarea:focus{border-color:var(--acc)}
+textarea{width:100%;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.chips{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.chips-l{color:var(--dim);font-size:11.5px;margin-right:2px;text-transform:uppercase;letter-spacing:.6px}
+.chip{background:var(--panel2);border:1px solid var(--line2);color:var(--fg2);border-radius:7px;padding:3px 9px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{color:var(--fg)}
+.chip.on{border-color:var(--acc);background:var(--acc-weak);color:#fff}
+.chip .sw{width:9px;height:9px;border-radius:2px;display:inline-block}
+.range{accent-color:var(--acc);width:110px}
+.bulk{display:flex;gap:8px;align-items:center;padding:9px 16px;background:rgba(51,140,237,.1);border-bottom:1px solid var(--line)}
+.pager{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;color:var(--mut);font-size:12.5px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:rgba(220,60,61,.12);border:1px solid rgba(220,60,61,.35);color:#f3a5a5;border-radius:10px;padding:12px 14px}
+.loading{color:var(--mut);padding:30px;text-align:center}
+
+/* charts */
+.chart{width:100%;position:relative}
+.chart svg{display:block;overflow:visible}
+.ax{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.ax-t{fill:var(--dim);font-size:11px}
+.ax-v{fill:var(--fg2);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.ax-mark{fill:var(--fg);font-size:11.5px;font-weight:650}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--fg2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend b{color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+.donut-v{fill:var(--fg);font-size:22px;font-weight:700}
+.donut-l{fill:var(--mut);font-size:11.5px}
+.legend-col{display:grid;gap:4px;min-width:170px}
+.lg-row{display:grid;grid-template-columns:12px 1fr auto 42px;align-items:center;gap:8px;font-size:12.5px;padding:4px 6px;border-radius:6px;color:var(--fg2)}
+.lg-row.on{background:var(--hover)}
+.lg-row i{width:10px;height:10px;border-radius:3px}
+.lg-row b{font-variant-numeric:tabular-nums;font-weight:600}
+.lg-row em{font-style:normal;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.hbars{display:grid;gap:5px}
+.hb{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:2px 0}
+.hb.click{cursor:pointer}.hb.click:hover .hb-l{color:var(--fg)}
+.hb-l{color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:7px;flex:none}
+.hb-t{flex:1;height:14px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.hb-f{height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.hb-v{width:70px;text-align:right;font-variant-numeric:tabular-nums;color:var(--fg2);flex:none}
+.dv-legend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-bottom:6px}
+.dv-legend span{display:inline-flex;align-items:center;gap:6px}
+.dv-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.dv{display:grid;grid-template-columns:minmax(120px,1.1fr) 2fr 62px;gap:10px;align-items:center;font-size:12.3px;padding:3px 0}
+.dv-l{color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-t{position:relative;height:14px;background:var(--panel2);border-radius:4px}
+.dv-z{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--axis)}
+.dv-f{position:absolute;top:0;bottom:0}
+.dv-v{text-align:right;font-variant-numeric:tabular-nums;color:var(--fg2)}
+.heat{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center}
+.heat table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}
+.heat th{color:var(--mut);font-weight:550;padding:4px 6px;font-size:11.5px;text-align:center}
+.heat tbody th{text-align:right}
+.heat td{text-align:center;padding:9px 6px;border-radius:5px;font-variant-numeric:tabular-nums;font-weight:600;cursor:default}
+.heat-yt{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--dim);font-size:11px}
+.heat-xt{grid-column:2;text-align:center;color:var(--dim);font-size:11px}
+.tip{position:fixed;z-index:100;pointer-events:none;background:#0d1117;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);min-width:150px;max-width:320px}
+.tip-h{font-weight:650;margin-bottom:5px;color:var(--fg)}
+.tip-r{display:flex;align-items:center;gap:7px;color:var(--fg2);line-height:1.7}
+.tip-r i{width:9px;height:9px;border-radius:2px;flex:none}
+.tip-r b{margin-left:auto;padding-left:14px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.tip-r.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:3px}
+.tip-s{color:var(--mut);margin-top:3px}
+
+/* overview pieces */
+.mitre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mt{border:1px solid var(--line);border-left:3px solid var(--mc);border-radius:9px;padding:10px 12px;cursor:pointer;background:var(--panel2);display:block;color:inherit}
+.mt:hover{border-color:var(--line2);border-left-color:var(--mc)}
+.mt-id{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--fg2);font-weight:700}
+.mt-n{font-weight:620;margin:1px 0}.mt-t{color:var(--mut);font-size:11.5px}
+.mt-c{font-size:20px;font-weight:700;margin-top:4px}.mt-c small{font-size:12px;color:var(--mut);font-weight:500}
+.feed{display:grid}
+.fd{display:grid;grid-template-columns:14px 64px auto minmax(0,1fr);gap:9px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12.5px}
+.fd:hover{background:var(--hover)}
+.fd .w{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd .w b{color:var(--fg2);font-weight:500}
+
+/* drawer */
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(660px,96vw);background:var(--panel);border-left:1px solid var(--line2);z-index:41;display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.4)}
+.dr-h{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.dr-h .t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dr-h .t h2{margin:0;font-size:18px}
+.dr-tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line)}
+.dr-tabs button{background:none;border:0;color:var(--mut);padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;font-size:13px}
+.dr-tabs button.on{color:var(--fg);border-bottom-color:var(--acc)}
+.dr-b{padding:16px 20px 30px;overflow:auto;flex:1}
+.dr-b h4{margin:20px 0 9px;font-size:13px;color:var(--fg2);font-weight:620}
+.kv2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv2>div{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-width:0}
+.kv2 label{display:block;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.kv2 b{display:block;font-weight:600;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv2 small{color:var(--mut);font-size:11.5px}
+.mitre-card{margin-top:12px;border:1px solid var(--line);border-left:3px solid var(--mc);border-radius:9px;padding:10px 13px;background:var(--panel2);display:grid;gap:2px}
+.mitre-card a{font-size:12px}
+.pb{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--fg2)}
+.why-box{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:10px 13px;color:var(--fg)}
+.rel{display:grid;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.rel-r{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12.5px}
+.rel-r:last-child{border-bottom:0}.rel-r:hover{background:var(--hover)}
+.ft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin-top:10px}
+.ft-r{display:flex;justify-content:space-between;gap:10px;padding:5px 2px;border-bottom:1px solid var(--line);font-size:12.3px}
+.ft-r span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft-r.hot span{color:var(--fg)}.ft-r.hot{background:rgba(51,140,237,.07)}
+.hist{display:grid;gap:8px}
+.hist .h{border-left:2px solid var(--line2);padding:2px 0 2px 12px}
+.hist .h-n{color:var(--fg2);margin-top:2px;white-space:pre-wrap}
+.flabel{display:block;color:var(--mut);font-size:12px;margin:14px 0 5px}
+
+/* toasts */
+.toasts{position:fixed;right:18px;bottom:18px;display:grid;gap:10px;z-index:60;width:360px}
+.toast{background:#10151c;border:1px solid var(--line2);border-left:3px solid var(--tc);border-radius:10px;padding:11px 13px;box-shadow:0 12px 34px rgba(0,0,0,.5);cursor:pointer}
+.toast .th{display:flex;align-items:center;gap:8px;font-weight:650;font-size:13px}
+.toast .tb{color:var(--mut);font-size:12px;margin-top:3px}
+
+/* network map */
+.net svg{width:100%;max-width:920px;height:auto;display:block;margin:0 auto}
+
+/* system */
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.svc-c{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.svc-c .n{display:flex;align-items:center;gap:8px;font-weight:620}
+.svc-c .s{font-size:11.5px;font-weight:650;margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--fg2)}
+.svc-c .d{color:var(--mut);font-size:12px;margin-top:4px;word-break:break-all}
+.pipe{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:4px 0}
+.pipe .stp{flex:1;min-width:120px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative}
+.pipe .stp b{display:block;font-size:12.5px}
+.pipe .stp small{color:var(--mut);font-size:11.5px}
+.pipe .arr{display:grid;place-items:center;color:var(--dim);padding:0 6px;flex:none}
+.scen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.scen,.kv2,.ft,.mitre{grid-template-columns:minmax(0,1fr)}}
+.scen-c{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--mc);border-radius:10px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.scen-c pre{margin:0;background:#0d1117;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:11.5px;max-height:160px;overflow:auto;white-space:pre-wrap;color:var(--fg2)}
+.big-num{font-size:34px;font-weight:750;letter-spacing:-.5px}
+.slider-row{display:grid;grid-template-columns:150px 1fr 70px;gap:12px;align-items:center;margin:8px 0}
+.slider-row input[type=range]{width:100%;accent-color:var(--acc)}
+.verdict{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.verdict .v{display:grid;gap:3px}
+.verdict .v label{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div id="root"><div class="boot">Đang khởi động XAI-IDS SOC…</div></div>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useMemo,useCallback} = React;
+
+/* ---------- constants ---------- */
+const ATT = ["DoS","PortScan","BruteForce","WebAttack"];
+const CLASSES = ["BENIGN",...ATT];
+const CC = {DoS:"var(--c-DoS)",PortScan:"var(--c-PortScan)",BruteForce:"var(--c-BruteForce)",WebAttack:"var(--c-WebAttack)",BENIGN:"var(--c-BENIGN)"};
+const SEV = {critical:{l:"Nghiêm trọng",c:"var(--s-critical)"},high:{l:"Cao",c:"var(--s-high)"},medium:{l:"Trung bình",c:"var(--s-medium)"},low:{l:"Thấp",c:"var(--s-low)"}};
+const SEVS = ["critical","high","medium","low"];
+const ST = {new:{l:"Mới",c:"var(--acc)"},investigating:{l:"Đang xử lý",c:"var(--s-medium)"},resolved:{l:"Đã xử lý",c:"var(--s-good)"},false_positive:{l:"Báo nhầm",c:"var(--s-low)"}};
+const STS = ["new","investigating","resolved","false_positive"];
+const SRC = {live:"Sensor live",simulate:"Bơm thử","live-sim":"Traffic mô phỏng"};
+const PROTO = {6:"TCP",17:"UDP",1:"ICMP"};
+const PORTS = {"80":"HTTP","22":"SSH","21":"FTP","443":"HTTPS","3306":"MySQL","8080":"HTTP-alt","53":"DNS","25":"SMTP"};
+const RANGES = [["15m","15 phút"],["1h","1 giờ"],["6h","6 giờ"],["24h","24 giờ"],["7d","7 ngày"],["all","Tất cả"]];
+const FREQ_L = {"30s":"30 giây","1min":"1 phút","2min":"2 phút","5min":"5 phút","10min":"10 phút","30min":"30 phút","1h":"1 giờ","3h":"3 giờ","6h":"6 giờ","12h":"12 giờ","1D":"1 ngày"};
+
+/* ---------- helpers ---------- */
+const api = async (p,o) => { try { const r = await fetch(p,o); const j = await r.json().catch(()=>({error:"HTTP "+r.status})); if(!r.ok && !j.error) j.error = "HTTP "+r.status; return j; } catch(e){ return {error:"Mất kết nối tới máy chủ"}; } };
+const post = (p,b) => api(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});
+const n0 = v => v==null ? "-" : Number(v).toLocaleString("vi-VN");
+const f3 = v => v==null ? "-" : Number(v).toFixed(3);
+const pct = (v,d=1) => v==null ? "-" : (Number(v)*100).toFixed(d)+"%";
+const tTime = iso => iso ? new Date(iso).toLocaleTimeString("vi-VN",{hour12:false}) : "-";
+const tDT = iso => { if(!iso) return "-"; const d = new Date(iso); return d.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("vi-VN",{hour12:false}); };
+const ago = iso => { if(!iso) return "-"; const s = Math.max(0,(Date.now()-new Date(iso))/1000); if(s<60) return Math.floor(s)+" giây trước"; if(s<3600) return Math.floor(s/60)+" phút trước"; if(s<86400) return Math.floor(s/3600)+" giờ trước"; return Math.floor(s/86400)+" ngày trước"; };
+const fmtVal = v => { if(v==null||isNaN(v)) return "-"; const x = Number(v); if(x===-1) return "−1 (thiếu)"; if(Number.isInteger(x)) return x.toLocaleString("vi-VN"); return Math.abs(x)>=1000 ? x.toLocaleString("vi-VN",{maximumFractionDigits:1}) : Number(x.toPrecision(4)).toString(); };
+const fmtAx = v => v>=1e6 ? (v/1e6).toFixed(1)+"M" : v>=1e3 ? (v/1e3).toFixed(v>=1e4?0:1)+"k" : (Number.isInteger(v)?v:v.toFixed(1)).toString();
+const fmtMs = v => v==null ? "-" : v>=1000 ? (v/1000).toFixed(2)+" s" : v.toFixed(1)+" ms";
+const niceMax = v => { if(v<=0) return 4; const p = Math.pow(10,Math.floor(Math.log10(v))), m = v/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; };
+
+function useApi(url, deps=[]){
+  const [d,setD] = useState(null), [err,setErr] = useState(null);
+  const load = useCallback(() => { if(!url) return; api(url).then(j => { if(j && j.error) setErr(j.error); else { setErr(null); setD(j); } }); }, [url]);
+  useEffect(() => { load(); }, [load, ...deps]);
+  return [d, err, load];
+}
+function useWidth(){
+  const ref = useRef(null), [w,setW] = useState(0);
+  useEffect(() => { if(!ref.current) return; const ro = new ResizeObserver(es => setW(Math.floor(es[0].contentRect.width))); ro.observe(ref.current); return () => ro.disconnect(); }, []);
+  return [ref, w];
+}
+
+/* ---------- tooltip (own state, so hovering never re-renders the pages) ---------- */
+const tipBus = {set:null};
+function TipLayer(){
+  const [t,setT] = useState(null); tipBus.set = setT;
+  if(!t) return null;
+  const left = t.x > window.innerWidth-340 ? t.x-14-300 : t.x+14;
+  const top = t.y > window.innerHeight-200 ? t.y-14-150 : t.y+14;
+  return <div className="tip" style={{left:Math.max(6,left),top:Math.max(6,top)}}>{t.c}</div>;
+}
+const useTip = () => useMemo(() => ({show:(e,c)=>tipBus.set&&tipBus.set({x:e.clientX,y:e.clientY,c}), hide:()=>tipBus.set&&tipBus.set(null)}), []);
+
+/* ---------- icons ---------- */
+const IP = {
+  dash:"M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z",
+  alert:"M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z",
+  net:"M12 2a3 3 0 0 0-1 5.83V11H6a2 2 0 0 0-2 2v3.17a3 3 0 1 0 2 0V13h5v3.17a3 3 0 1 0 2 0V13h5v3.17a3 3 0 1 0 2 0V13a2 2 0 0 0-2-2h-5V7.83A3 3 0 0 0 12 2z",
+  search:"M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+  flask:"M7 2v2h1v5.17L3.4 18.2A2 2 0 0 0 5.17 21h13.66a2 2 0 0 0 1.77-2.8L16 9.17V4h1V2H7zm3 2h4v5.7l2.1 4.3H7.9L10 9.7V4z",
+  chip:"M9 3v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9zm-2 4h10v10H7V7zm2 2v6h6V9H9z",
+  server:"M4 3h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm0 10h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1zm3-7.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
+  download:"M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z",
+  play:"M8 5v14l11-7z", stop:"M6 6h12v12H6z",
+  refresh:"M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
+  close:"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+};
+const Icon = ({n,s=18}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={IP[n]}/></svg>;
+const Spin = () => <span className="spin"/>;
+
+/* ---------- badges ---------- */
+const SevIcon = ({s}) => <i className="sevsq" style={{background:SEV[s] ? SEV[s].c : "var(--dim)"}}/>;
+const Sev = ({s}) => s ? <span className="sev"><SevIcon s={s}/>{SEV[s].l}</span> : <span className="dim">-</span>;
+const St = ({s}) => <span className="st"><i style={{background:(ST[s]||ST.new).c}}/>{(ST[s]||ST.new).l}</span>;
+const Tag = ({c}) => c ? <span className="tag" style={{background:CC[c]||"#555",color:c==="WebAttack"?"#0b0b0b":"#fff"}}>{c}</span> : null;
+const Conf = ({v}) => <span className="confb"><span><i style={{width:(v*100)+"%"}}/></span>{pct(v,1)}</span>;
+const Src = ({s}) => <span className="src">{SRC[s]||s}</span>;
+const Loading = ({t}) => <div className="loading"><Spin/> {t||"Đang tải…"}</div>;
+const ErrorBox = ({msg}) => <div className="err">{msg}</div>;
+const Legend = ({items}) => <div className="legend">{items.map(it => <span key={it.label}><i style={{background:it.color}}/>{it.label}{it.value!=null && <b>{n0(it.value)}</b>}</span>)}</div>;
+
+function Card({title,sub,right,children,pad0,style}){
+  return <section className="card" style={style}>
+    {(title||right) && <header className="card-h"><div>{title && <h3>{title}</h3>}{sub && <p>{sub}</p>}</div>{right}</header>}
+    <div className={pad0?"card-b0":"card-b"}>{children}</div>
+  </section>;
+}
+function Kpi({label,value,sub,onClick}){
+  return <div className={"kpi"+(onClick?" click":"")} onClick={onClick}>
+    <div className="kpi-h"><span>{label}</span></div>
+    <div className="kpi-v">{value}</div>{sub && <div className="kpi-s">{sub}</div>}
+  </div>;
+}
+function TargetKpi({label,value,target,better,fmt}){
+  const ok = value!=null && (better==="high" ? value>=target : value<=target);
+  return <Kpi label={label} value={fmt(value)} sub={<><span className="target"><span className={"dot "+(ok?"ok":"bad")}/>{ok?"ĐẠT":"CHƯA ĐẠT"}</span><span>· mục tiêu {better==="high"?"≥":"≤"} {fmt(target)}</span></>}/>;
+}
+
+/* ---------- charts ---------- */
+function Timeline({data,keys,freq,height=250}){
+  const [ref,w] = useWidth(); const tip = useTip(); const [hi,setHi] = useState(-1);
+  const M = {l:44,r:8,t:10,b:26}, W = Math.max(w,280), H = height, iw = W-M.l-M.r, ih = H-M.t-M.b;
+  const tot = data.map(d => keys.reduce((s,k)=>s+(d[k]||0),0));
+  const max = niceMax(Math.max(1,...tot));
+  const n = Math.max(data.length,1), slot = iw/n, bw = Math.max(1.5,Math.min(30,slot*0.74));
+  const y = v => M.t+ih-(v/max)*ih;
+  const every = Math.max(1,Math.ceil(n/7));
+  const long = ["3h","6h","12h","1D"].includes(freq);
+  const fx = iso => { const d = new Date(iso); const hm = d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",hour12:false}); return long ? d.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"})+" "+hm : hm; };
+  return <div ref={ref} className="chart">{w>0 && <svg width={W} height={H} role="img" aria-label="Số cảnh báo theo thời gian">
+    {[0,.25,.5,.75,1].map((f,i) => <g key={i}><line x1={M.l} x2={W-M.r} y1={y(f*max)} y2={y(f*max)} stroke="var(--grid)"/><text x={M.l-8} y={y(f*max)+4} textAnchor="end" className="ax">{fmtAx(f*max)}</text></g>)}
+    {data.map((d,i) => { const x = M.l+i*slot+(slot-bw)/2; let acc = 0; const top = [...keys].reverse().find(k => d[k]>0);
+      return <g key={i} opacity={hi<0||hi===i?1:.5}>{keys.map(k => { const v = d[k]||0; if(!v) return null; const y0 = y(acc), y1 = y(acc+v); acc += v; const h = y0-y1;
+        if(k===top){ const r = Math.min(3,bw/2,h); return <path key={k} d={`M${x},${y0}V${y1+r}Q${x},${y1} ${x+r},${y1}H${x+bw-r}Q${x+bw},${y1} ${x+bw},${y1+r}V${y0}Z`} fill={CC[k]} stroke="var(--panel)" strokeWidth="1"/>; }
+        return <rect key={k} x={x} y={y1} width={bw} height={h} fill={CC[k]} stroke="var(--panel)" strokeWidth="1"/>; })}</g>; })}
+    <line x1={M.l} x2={W-M.r} y1={M.t+ih} y2={M.t+ih} stroke="var(--axis)"/>
+    {data.map((d,i) => i%every===0 && <text key={"x"+i} x={M.l+i*slot+slot/2} y={H-7} textAnchor="middle" className="ax">{fx(d.t)}</text>)}
+    {data.map((d,i) => <rect key={"h"+i} x={M.l+i*slot} y={M.t} width={slot} height={ih} fill={hi===i?"var(--hover)":"transparent"}
+      onMouseMove={e => { setHi(i); tip.show(e,<div><div className="tip-h">{tDT(d.t)} <span className="dim">· {FREQ_L[freq]||freq}</span></div>{keys.map(k => <div key={k} className="tip-r"><i style={{background:CC[k]}}/>{k}<b>{n0(d[k]||0)}</b></div>)}<div className="tip-r tot">Tổng<b>{n0(tot[i])}</b></div></div>); }}
+      onMouseLeave={() => { setHi(-1); tip.hide(); }}/>)}
+  </svg>}</div>;
+}
+
+function Donut({items,size=184,centerLabel="cảnh báo"}){
+  const tip = useTip(); const [hi,setHi] = useState(null);
+  const total = items.reduce((s,i)=>s+i.value,0), R = size/2, r = R*0.62;
+  let a = -Math.PI/2;
+  const live = items.filter(i => i.value>0);
+  const arcs = live.map(it => { const sw = it.value/total*Math.PI*2, pad = live.length>1 ? 0.014 : 0; const a0 = a+pad, a1 = Math.max(a+sw-pad,a0+0.002); a += sw; return {...it,a0,a1}; });
+  const P = (rr,aa) => [R+rr*Math.cos(aa), R+rr*Math.sin(aa)];
+  const arc = (a0,a1,ro,ri) => { const L = a1-a0>Math.PI?1:0; const [x0,y0]=P(ro,a0),[x1,y1]=P(ro,a1),[x2,y2]=P(ri,a1),[x3,y3]=P(ri,a0); return `M${x0},${y0}A${ro},${ro} 0 ${L} 1 ${x1},${y1}L${x2},${y2}A${ri},${ri} 0 ${L} 0 ${x3},${y3}Z`; };
+  const show = (e,it) => { setHi(it.key); tip.show(e,<div><div className="tip-h">{it.label}</div><div className="tip-r"><i style={{background:it.color}}/>{n0(it.value)} cảnh báo<b>{pct(it.value/total)}</b></div></div>); };
+  return <div className="donut-wrap">
+    <svg width={size} height={size} role="img" aria-label="Phân bố loại tấn công">
+      {total===0 && <circle cx={R} cy={R} r={(R+r)/2} fill="none" stroke="var(--panel3)" strokeWidth={R-r}/>}
+      {arcs.length===1 ? <circle cx={R} cy={R} r={(R-3+r)/2} fill="none" stroke={arcs[0].color} strokeWidth={R-3-r} onMouseMove={e=>show(e,arcs[0])} onMouseLeave={()=>{setHi(null);tip.hide();}}/>
+        : arcs.map(it => <path key={it.key} d={arc(it.a0,it.a1,hi===it.key?R:R-3,r)} fill={it.color} opacity={hi&&hi!==it.key?.4:1} onMouseMove={e=>show(e,it)} onMouseLeave={()=>{setHi(null);tip.hide();}}/>)}
+      <text x={R} y={R+3} textAnchor="middle" className="donut-v">{n0(total)}</text>
+      <text x={R} y={R+21} textAnchor="middle" className="donut-l">{centerLabel}</text>
+    </svg>
+    <div className="legend-col">{items.map(it => <div key={it.key} className={"lg-row"+(hi===it.key?" on":"")} onMouseEnter={()=>setHi(it.key)} onMouseLeave={()=>setHi(null)}>
+      <i style={{background:it.color}}/><span>{it.label}</span><b>{n0(it.value)}</b><em>{total?pct(it.value/total,0):"-"}</em></div>)}</div>
+  </div>;
+}
+
+function HBars({items,fmt=n0,max,onClick,labelW=150,tipLabel="Số lượng"}){
+  const tip = useTip(); const m = max ?? Math.max(1e-9,...items.map(i=>i.value));
+  if(!items.length) return <div className="muted small">Không có dữ liệu.</div>;
+  return <div className="hbars">{items.map((it,i) => <div key={i} className={"hb"+(onClick?" click":"")} onClick={onClick?()=>onClick(it):undefined}
+      onMouseMove={e => tip.show(e,<div><div className="tip-h">{it.label}</div><div className="tip-r">{it.color && <i style={{background:it.color}}/>}{it.tipLabel||tipLabel}<b>{fmt(it.value)}</b></div>{it.sub && <div className="tip-s">{it.sub}</div>}</div>)} onMouseLeave={tip.hide}>
+    <div className="hb-l" style={{width:labelW}} title={it.label}>{it.label}</div>
+    <div className="hb-t"><div className="hb-f" style={{width:Math.max(0,Math.min(1,it.value/m))*100+"%",background:it.color||"var(--acc)"}}/></div>
+    <div className="hb-v">{fmt(it.value)}</div></div>)}</div>;
+}
+
+function Diverging({items}){
+  const tip = useTip(); const m = Math.max(1e-9,...items.map(i=>Math.abs(i.value)));
+  const sg = v => (v>0?"+":"")+Number(v).toFixed(3);
+  return <div>
+    <div className="dv-legend"><span><i style={{background:"var(--neg)"}}/>← kéo khỏi lớp dự đoán</span><span>đẩy về lớp dự đoán →<i style={{background:"var(--pos)"}}/></span></div>
+    {items.map((it,i) => { const w = Math.abs(it.value)/m*50;
+      return <div key={i} className="dv" onMouseMove={e => tip.show(e,<div><div className="tip-h">{it.feature}</div><div className="tip-r">Giá trị trong flow<b>{fmtVal(it.fv)}</b></div><div className="tip-r">Đóng góp<b>{sg(it.value)}</b></div></div>)} onMouseLeave={tip.hide}>
+        <div className="dv-l" title={it.feature}>{it.feature} <span className="dim">= {fmtVal(it.fv)}</span></div>
+        <div className="dv-t"><div className="dv-z"/><div className="dv-f" style={it.value>=0 ? {left:"50%",width:w+"%",background:"var(--pos)",borderRadius:"0 4px 4px 0"} : {right:"50%",width:w+"%",background:"var(--neg)",borderRadius:"4px 0 0 4px"}}/></div>
+        <div className="dv-v">{sg(it.value)}</div></div>; })}
+  </div>;
+}
+const toDiv = tf => (tf||[]).map(t => ({feature:t.feature,fv:t.value,value:t.contribution}));
+
+function LineChart({pts,height=230,fmtY=f3,fmtX=v=>v,mark,color="var(--acc)",xTitle,yMin,yMax}){
+  const [ref,w] = useWidth(); const tip = useTip(); const [hi,setHi] = useState(-1);
+  if(!pts || !pts.length) return <div className="muted small">Chưa có dữ liệu.</div>;
+  const M = {l:52,r:18,t:22,b:xTitle?42:28}, W = Math.max(w,280), H = height, iw = W-M.l-M.r, ih = H-M.t-M.b;
+  const ys = pts.map(p=>p.y); let lo = yMin ?? Math.min(...ys), up = yMax ?? Math.max(...ys);
+  if(lo===up){ lo -= Math.abs(lo)*0.05||0.01; up += Math.abs(up)*0.05||0.01; }
+  const pad = (up-lo)*0.15; if(yMin==null) lo -= pad; if(yMax==null) up += pad;
+  const n = pts.length, step = n>1 ? iw/(n-1) : iw;
+  const x = i => M.l+(n<=1 ? iw/2 : i*step), y = v => M.t+ih-(v-lo)/(up-lo)*ih;
+  const d = pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(p.y).toFixed(1)).join("");
+  const every = Math.max(1,Math.ceil(n/8));
+  return <div ref={ref} className="chart">{w>0 && <svg width={W} height={H} onMouseLeave={()=>{setHi(-1);tip.hide();}}>
+    {[0,1,2,3,4].map(i => { const t = lo+(up-lo)*i/4; return <g key={i}><line x1={M.l} x2={W-M.r} y1={y(t)} y2={y(t)} stroke="var(--grid)"/><text x={M.l-8} y={y(t)+4} textAnchor="end" className="ax">{fmtY(t)}</text></g>; })}
+    <line x1={M.l} x2={W-M.r} y1={M.t+ih} y2={M.t+ih} stroke="var(--axis)"/>
+    {pts.map((p,i) => i%every===0 && <text key={i} x={x(i)} y={M.t+ih+17} textAnchor="middle" className="ax">{fmtX(p.x,i)}</text>)}
+    {xTitle && <text x={M.l+iw/2} y={H-5} textAnchor="middle" className="ax-t">{xTitle}</text>}
+    {hi>=0 && <line x1={x(hi)} x2={x(hi)} y1={M.t} y2={M.t+ih} stroke="var(--axis)" strokeDasharray="3 3"/>}
+    <path d={d} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/>
+    {pts.map((p,i) => (n<=24 || i===hi || p.x===mark) && <circle key={i} cx={x(i)} cy={y(p.y)} r={i===hi||p.x===mark?5.5:4} fill={color} stroke="var(--panel)" strokeWidth="2"/>)}
+    {mark!=null && pts.map((p,i) => p.x===mark && <text key={"m"+i} x={x(i)} y={y(p.y)-13} textAnchor="middle" className="ax-mark">chọn {fmtX(p.x,i)} · {fmtY(p.y)}</text>)}
+    {pts.map((p,i) => <rect key={"h"+i} x={x(i)-step/2} y={M.t} width={Math.max(step,8)} height={ih} fill="transparent"
+      onMouseMove={e => { setHi(i); tip.show(e,<div><div className="tip-h">{p.tipTitle||fmtX(p.x,i)}</div><div className="tip-r"><i style={{background:color}}/>{p.tipLabel||"Giá trị"}<b>{fmtY(p.y)}</b></div>{p.extra}</div>); }}/>)}
+  </svg>}</div>;
+}
+
+function GroupedBars({cats,series,height=250,domain=[0,1],fmt=f3,labelSeries}){
+  const [ref,w] = useWidth(); const tip = useTip();
+  const M = {l:44,r:8,t:20,b:28}, W = Math.max(w,280), H = height, iw = W-M.l-M.r, ih = H-M.t-M.b;
+  const [lo,up] = domain, y = v => M.t+ih-(Math.max(lo,Math.min(up,v))-lo)/(up-lo)*ih;
+  const g = iw/cats.length, gap = 3, k = series.length, bw = Math.max(6,Math.min(38,(g*0.72-gap*(k-1))/k));
+  return <div ref={ref} className="chart">{w>0 && <svg width={W} height={H}>
+    {[0,1,2,3,4].map(i => { const t = lo+(up-lo)*i/4; return <g key={i}><line x1={M.l} x2={W-M.r} y1={y(t)} y2={y(t)} stroke="var(--grid)"/><text x={M.l-8} y={y(t)+4} textAnchor="end" className="ax">{fmt(t)}</text></g>; })}
+    {cats.map((c,ci) => { const gx = M.l+ci*g+(g-(bw*k+gap*(k-1)))/2;
+      return <g key={c}>
+        {series.map((s,si) => { const v = s.values[c]; if(v==null) return null; const x = gx+si*(bw+gap), yy = y(v), h = M.t+ih-yy, r = Math.min(4,bw/2,h);
+          return <g key={si}>
+            <path d={h<=0.5 ? `M${x},${M.t+ih-1}h${bw}v1h${-bw}Z` : `M${x},${M.t+ih}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+bw-r}Q${x+bw},${yy} ${x+bw},${yy+r}V${M.t+ih}Z`} fill={s.color}
+              onMouseMove={e => tip.show(e,<div><div className="tip-h">{c}</div>{series.map(ss => <div key={ss.name} className="tip-r"><i style={{background:ss.color}}/>{ss.name}<b>{fmt(ss.values[c])}</b></div>)}</div>)} onMouseLeave={tip.hide}/>
+            {labelSeries===s.name && <text x={x+bw/2} y={yy-5} textAnchor="middle" className="ax-v">{fmt(v)}</text>}
+          </g>; })}
+        <text x={M.l+ci*g+g/2} y={H-8} textAnchor="middle" className="ax">{c}</text></g>; })}
+    <line x1={M.l} x2={W-M.r} y1={M.t+ih} y2={M.t+ih} stroke="var(--axis)"/>
+  </svg>}</div>;
+}
+
+function Heat({m,labels}){
+  const tip = useTip(); if(!m) return <div className="muted small">Chưa có dữ liệu.</div>;
+  const rows = m.map(r => r.reduce((a,b)=>a+b,0));
+  const col = s => { const a = [27,37,52], b = [132,185,243]; return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*s)).join(",")})`; };
+  return <div className="heat"><div className="heat-yt">Nhãn thật</div>
+    <table><thead><tr><th/>{labels.map(l => <th key={l}>{l}</th>)}</tr></thead>
+    <tbody>{m.map((r,i) => <tr key={i}><th>{labels[i]}</th>{r.map((v,j) => { const t = rows[i] ? v/rows[i] : 0, s = Math.sqrt(t);
+      return <td key={j} style={{background:col(s),color:s>0.62?"#0b0b0b":"var(--fg2)",boxShadow:i===j?"inset 0 0 0 1px rgba(255,255,255,.28)":"none"}}
+        onMouseMove={e => tip.show(e,<div><div className="tip-h">Thật {labels[i]} → Dự đoán {labels[j]}</div><div className="tip-r">Số flow<b>{n0(v)}</b></div><div className="tip-r">Tỷ lệ trong hàng<b>{pct(t)}</b></div></div>)} onMouseLeave={tip.hide}>{n0(v)}</td>; })}</tr>)}</tbody></table>
+    <div className="heat-xt">Dự đoán →</div></div>;
+}
+
+function FeatureTable({features,top=[]}){
+  const [q,setQ] = useState(""); const keys = Object.keys(features||{});
+  const list = [...top.filter(k => k in (features||{})), ...keys.filter(k => !top.includes(k)).sort()].filter(k => k.toLowerCase().includes(q.toLowerCase()));
+  return <div><input className="inp" style={{width:"100%"}} placeholder={`Tìm trong ${keys.length} đặc trưng…`} value={q} onChange={e=>setQ(e.target.value)}/>
+    <div className="ft">{list.map(k => <div key={k} className={"ft-r"+(top.includes(k)?" hot":"")}><span title={k}>{k}</span><b className="mono">{fmtVal(features[k])}</b></div>)}</div>
+    <div className="note">Đặc trưng tô nền là các đặc trưng SHAP đánh giá ảnh hưởng nhất. Giá trị −1 = thiếu/vô hạn (đã chuẩn hoá khi trích xuất).</div></div>;
+}
+
+/* ---------- live feed + toasts ---------- */
+function Feed({rows,open}){
+  if(!rows.length) return <div className="loading" style={{padding:"28px 16px"}}>Chưa có sự kiện mới trong 30 phút qua.<br/><span className="small">Bật <b>Bộ sinh traffic</b> ở trang Mô phỏng tấn công để xem luồng realtime.</span></div>;
+  return <div className="feed">{rows.map(r => <div key={r.alert_id} className="fd" onClick={()=>open(r.alert_id)}>
+    <SevIcon s={r.severity}/><span className="mono muted">{tTime(r.timestamp)}</span><Tag c={r.cls}/>
+    <span className="w"><b className="mono">{r.src_ip}</b> → <b className="mono">{r.dst_ip}:{r.dst_port}</b> · {r.why}</span></div>)}</div>;
+}
+function Toasts({items,open,dismiss}){
+  return <div className="toasts">{items.map(t => { const r = t.rows[0];
+    return <div key={t.id} className="toast" style={{"--tc":SEV[r.severity].c}} onClick={()=>{open(r.alert_id);dismiss(t.id);}}>
+      <div className="th"><SevIcon s={r.severity}/>{SEV[r.severity].l}: <Tag c={r.cls}/>{t.rows.length>1 && <span className="muted small">+{t.rows.length-1} cảnh báo khác</span>}</div>
+      <div className="tb"><span className="mono">{r.src_ip} → {r.dst_ip}:{r.dst_port}</span> · {pct(r.conf,0)} · {tTime(r.timestamp)}</div>
+      {r.why && <div className="tb">{r.why}</div>}</div>; })}</div>;
+}
+
+/* ---------- page: SOC overview ---------- */
+function Overview({range,tick,open,go,feed}){
+  const [s,err] = useApi(`/api/stats?range=${range}`,[tick]);
+  if(err && !s) return <ErrorBox msg={err}/>; if(!s) return <Loading/>;
+  const hot = s.by_severity.critical+s.by_severity.high;
+  return <>
+    <div className="kpis">
+      <Kpi label="Cảnh báo trong khung" value={n0(s.total)} sub={<>{n0(s.last5m)} trong 5 phút qua</>} onClick={()=>go("alerts",{})}/>
+      <Kpi label="Nghiêm trọng + Cao" value={n0(hot)} sub={<><Sev s="critical"/> {n0(s.by_severity.critical)} · <Sev s="high"/> {n0(s.by_severity.high)}</>} onClick={()=>go("alerts",{severity:["critical","high"]})}/>
+      <Kpi label="Chưa xử lý" value={n0(s.open)} sub={<>{n0(s.by_status.investigating)} đang xử lý · {n0(s.by_status.resolved)} đã đóng</>} onClick={()=>go("alerts",{status:["new","investigating"]})}/>
+      <Kpi label="Nguồn tấn công" value={n0(s.unique_src)} sub="địa chỉ IP nguồn khác nhau" onClick={()=>go("network")}/>
+      <Kpi label="Thông lượng xử lý" value={<>{s.throughput ?? 0}<small> flow/s</small></>} sub={<>{s.ms_per_flow ?? "-"} ms/flow (dự đoán + SHAP)</>} onClick={()=>go("system")}/>
+      <Kpi label="Mô hình (lab-test)" value={<>{f3(s.model.lab_macro_f1)}<small> macro-F1</small></>} sub={<>FPR {pct(s.model.fpr,2)} · {s.model.name}</>} onClick={()=>go("model")}/>
+    </div>
+    <div className="g2">
+      <Card title="Cảnh báo theo thời gian" sub={`Xếp chồng theo loại tấn công · mỗi cột ${FREQ_L[s.freq]||s.freq}`} right={<Legend items={ATT.map(k=>({label:k,color:CC[k],value:s.by_class[k]}))}/>}>
+        <Timeline data={s.timeline} keys={ATT} freq={s.freq}/>
+      </Card>
+      <Card title="Phân bố loại tấn công" sub="Tỷ lệ cảnh báo theo lớp trong khung thời gian">
+        <Donut items={ATT.map(k=>({key:k,label:k,value:s.by_class[k],color:CC[k]}))}/>
+      </Card>
+    </div>
+    <div className="g3">
+      <Card title="Mức độ nghiêm trọng" sub="Bấm để lọc danh sách cảnh báo">
+        <HBars labelW={128} items={SEVS.map(k=>({key:k,label:SEV[k].l,value:s.by_severity[k],color:SEV[k].c}))} onClick={it=>go("alerts",{severity:[it.key]})}/>
+        <div className="note">WebAttack → Nghiêm trọng · DoS, BruteForce → Cao · PortScan → Trung bình; hạ một bậc khi độ tin cậy &lt; 70%.</div>
+      </Card>
+      <Card title="Top nguồn tấn công" pad0>
+        <table className="tbl"><thead><tr><th>IP nguồn</th><th className="num">Cảnh báo</th><th>Loại chính</th><th>Cao nhất</th><th>Gần nhất</th></tr></thead>
+        <tbody>{s.top_src.map(r => <tr key={r.ip} className="click" onClick={()=>go("alerts",{q:r.ip})}>
+          <td className="mono">{r.ip}{r.role==="attacker" && <span className="role">attacker</span>}</td><td className="num">{n0(r.count)}</td><td><Tag c={r.cls}/></td><td><Sev s={r.max_sev}/></td><td className="muted small">{ago(r.last)}</td></tr>)}
+        {!s.top_src.length && <tr><td colSpan="5" className="empty">Không có cảnh báo trong khung thời gian này.</td></tr>}</tbody></table>
+      </Card>
+      <Card title="Cổng đích bị nhắm nhiều nhất" sub="Theo số cảnh báo">
+        <HBars labelW={96} items={s.top_ports.map(p=>({label:":"+p.port+(PORTS[p.port]?" · "+PORTS[p.port]:""),value:p.count,color:"var(--acc)",port:p.port}))} onClick={it=>go("alerts",{q:it.port})}/>
+      </Card>
+    </div>
+    <div className="g2b">
+      <Card title="MITRE ATT&CK: kỹ thuật phát hiện được" sub="Ánh xạ mỗi lớp tấn công sang kỹ thuật/tactic ATT&CK">
+        <div className="mitre">{s.mitre.map(m => <a key={m.id} className="mt" style={{"--mc":CC[m.cls]}} onClick={()=>go("alerts",{cls:[m.cls]})}>
+          <div className="row" style={{justifyContent:"space-between"}}><span className="mt-id">{m.id}</span><Tag c={m.cls}/></div>
+          <div className="mt-n">{m.name}</div><div className="mt-t">{m.tactic}</div><div className="mt-c">{n0(m.count)}<small> cảnh báo</small></div></a>)}</div>
+      </Card>
+      <Card title="Luồng sự kiện trực tiếp" sub="Cảnh báo mới nhất, cập nhật mỗi 4 giây" right={<span className="row small muted"><span className="dot pulse"/>LIVE</span>} pad0>
+        <Feed rows={feed.slice(0,12)} open={open}/>
+      </Card>
+    </div>
+  </>;
+}
+
+/* ---------- page: alerts ---------- */
+const EMPTY_F = {q:"",cls:[],severity:[],status:[],source:[],min_conf:0};
+function Chips({label,opts,value,onToggle,render}){
+  return <div className="chips"><span className="chips-l">{label}</span>{opts.map(o => <button key={o} className={"chip"+(value.includes(o)?" on":"")} onClick={()=>onToggle(o)}>{render?render(o):o}</button>)}</div>;
+}
+function AlertsPage({range,tick,open,preset,refreshKey}){
+  const [f,setF] = useState({...EMPTY_F,...(preset||{})});
+  const [qText,setQText] = useState(f.q);
+  useEffect(() => { if(preset){ const nf = {...EMPTY_F,...preset}; setF(nf); setQText(nf.q); } }, [preset]);
+  useEffect(() => { const t = setTimeout(() => setF(x => x.q===qText ? x : {...x,q:qText}), 350); return () => clearTimeout(t); }, [qText]);
+  const [page,setPage] = useState(1), [size,setSize] = useState(50), [sort,setSort] = useState(["time","desc"]), [sel,setSel] = useState(new Set());
+  useEffect(() => { setPage(1); setSel(new Set()); }, [f,range,size]);
+  const qs = useMemo(() => { const p = new URLSearchParams({range,page,size,sort:sort[0],order:sort[1],min_conf:f.min_conf,q:f.q}); ["cls","severity","status","source"].forEach(k => f[k].forEach(v => p.append(k,v))); return p.toString(); }, [f,range,page,size,sort]);
+  const [d,err,reload] = useApi("/api/alerts?"+qs,[tick,refreshKey]);
+  const tog = (k,v) => setF(x => ({...x,[k]:x[k].includes(v) ? x[k].filter(y=>y!==v) : [...x[k],v]}));
+  const bulk = async st => { await post("/api/alerts/bulk",{ids:[...sel],status:st}); setSel(new Set()); reload(); };
+  const pages = d ? Math.max(1,Math.ceil(d.total/size)) : 1;
+  const sortBy = k => setSort(s => [k, s[0]===k && s[1]==="desc" ? "asc" : "desc"]);
+  const SortTh = ({k,children}) => <th className="sort" onClick={()=>sortBy(k)}>{children}{sort[0]===k ? (sort[1]==="desc"?" ↓":" ↑") : ""}</th>;
+  const active = f.cls.length+f.severity.length+f.status.length+f.source.length+(f.q?1:0)+(f.min_conf?1:0);
+  const rows = d ? d.rows : [];
+  const allSel = rows.length>0 && rows.every(r => sel.has(r.alert_id));
+  return <Card pad0>
+    <div className="toolbar">
+      <input className="inp" style={{width:280}} placeholder="Tìm IP, cổng, mã alert, lớp, lý do…" value={qText} onChange={e=>setQText(e.target.value)}/>
+      <Chips label="Lớp" opts={ATT} value={f.cls} onToggle={v=>tog("cls",v)} render={o=><><i className="sw" style={{background:CC[o]}}/>{o}</>}/>
+      <Chips label="Mức độ" opts={SEVS} value={f.severity} onToggle={v=>tog("severity",v)} render={o=><><SevIcon s={o}/>{SEV[o].l}</>}/>
+      <span className="sp" style={{flex:1}}/>
+      <a className="btn ghost sm" href={"/api/export.csv?"+qs} download><Icon n="download" s={15}/>Xuất CSV</a>
+      <button className="btn ghost sm" onClick={reload}><Icon n="refresh" s={15}/>Làm mới</button>
+    </div>
+    <div className="toolbar" style={{paddingTop:9,paddingBottom:9}}>
+      <Chips label="Trạng thái" opts={STS} value={f.status} onToggle={v=>tog("status",v)} render={o=><St s={o}/>}/>
+      <Chips label="Nguồn" opts={["live","simulate","live-sim"]} value={f.source} onToggle={v=>tog("source",v)} render={o=>SRC[o]}/>
+      <span className="chips"><span className="chips-l">Tin cậy ≥</span><input type="range" className="range" min="0" max="1" step="0.05" value={f.min_conf} onChange={e=>setF(x=>({...x,min_conf:+e.target.value}))}/><span className="mono small">{pct(f.min_conf,0)}</span></span>
+      {active>0 && <button className="btn ghost sm" onClick={()=>{setF(EMPTY_F);setQText("");}}>Xoá {active} bộ lọc</button>}
+    </div>
+    {sel.size>0 && <div className="bulk"><b>Đã chọn {sel.size}</b><span className="muted">Đổi trạng thái:</span>
+      {["investigating","resolved","false_positive"].map(s => <button key={s} className="btn ghost sm" onClick={()=>bulk(s)}><St s={s}/></button>)}
+      <button className="btn ghost sm" onClick={()=>setSel(new Set())}>Bỏ chọn</button></div>}
+    {err && <div style={{padding:12}}><ErrorBox msg={err}/></div>}
+    <div style={{maxHeight:"calc(100vh - 300px)",overflow:"auto"}}>
+    <table className="tbl"><thead><tr>
+      <th className="ck"><input type="checkbox" checked={allSel} onChange={e=>{const s=new Set(sel); rows.forEach(r=>e.target.checked?s.add(r.alert_id):s.delete(r.alert_id)); setSel(s);}}/></th>
+      <SortTh k="severity">Mức độ</SortTh><SortTh k="time">Thời gian</SortTh><th>Loại</th><th>Nguồn</th><th>Đích</th><SortTh k="conf">Tin cậy</SortTh><th>MITRE</th><th>Trạng thái</th><th>Lý do (SHAP)</th><th>Dữ liệu</th>
+    </tr></thead>
+    <tbody>{!d ? <tr><td colSpan="11"><Loading/></td></tr> : rows.map(r => <tr key={r.alert_id} className={"click"+(sel.has(r.alert_id)?" sel":"")} onClick={()=>open(r.alert_id)}>
+      <td className="ck" onClick={e=>e.stopPropagation()}><input type="checkbox" checked={sel.has(r.alert_id)} onChange={()=>{const s=new Set(sel); s.has(r.alert_id)?s.delete(r.alert_id):s.add(r.alert_id); setSel(s);}}/></td>
+      <td><Sev s={r.severity}/></td><td className="mono muted">{tDT(r.timestamp)}</td><td><Tag c={r.cls}/></td>
+      <td className="mono">{r.src_ip}<span className="port">:{r.src_port}</span></td><td className="mono">{r.dst_ip}<span className="port">:{r.dst_port}</span></td>
+      <td><Conf v={r.conf}/></td><td className="mono muted">{r.mitre}</td><td><St s={r.status}/></td><td className="why" title={r.why}>{r.why}</td><td><Src s={r.source}/></td></tr>)}
+      {d && !rows.length && <tr><td colSpan="11" className="empty">Không có cảnh báo khớp bộ lọc trong khung thời gian.</td></tr>}</tbody></table></div>
+    <div className="pager">
+      <span>{d ? <>{n0(d.total)} cảnh báo · trang {page}/{pages}</> : "…"}</span>
+      <span className="row">
+        <select value={size} onChange={e=>setSize(+e.target.value)}>{[25,50,100,200].map(v => <option key={v} value={v}>{v}/trang</option>)}</select>
+        <button className="btn ghost sm" disabled={page<=1} onClick={()=>setPage(1)}>«</button>
+        <button className="btn ghost sm" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>‹ Trước</button>
+        <button className="btn ghost sm" disabled={page>=pages} onClick={()=>setPage(p=>p+1)}>Sau ›</button>
+        <button className="btn ghost sm" disabled={page>=pages} onClick={()=>setPage(pages)}>»</button>
+      </span></div>
+  </Card>;
+}
+
+/* ---------- incident drawer ---------- */
+function Drawer({id,onClose,onOpen,onChanged}){
+  const [a,err,reload] = useApi(id ? "/api/alert/"+id : null,[id]);
+  const [tab,setTab] = useState("ov"), [lime,setLime] = useState(null), [lb,setLb] = useState(false);
+  const [st,setSt] = useState("new"), [note,setNote] = useState(""), [asg,setAsg] = useState(""), [saving,setSaving] = useState(false), [saved,setSaved] = useState(false);
+  useEffect(() => { setTab("ov"); setLime(null); setSaved(false); }, [id]);
+  useEffect(() => { if(a && a.alert_id===id){ setSt(a.status||"new"); setNote(a.note||""); setAsg(a.assignee||""); } }, [a]);
+  useEffect(() => { const k = e => e.key==="Escape" && onClose(); window.addEventListener("keydown",k); return () => window.removeEventListener("keydown",k); }, []);
+  const runLime = async () => { setLb(true); setLime(await post(`/api/alert/${id}/lime`,{})); setLb(false); };
+  const save = async () => { setSaving(true); await post(`/api/alert/${id}/status`,{status:st,note,assignee:asg}); setSaving(false); setSaved(true); reload(); onChanged(); };
+  const cur = a && a.alert_id===id ? a : null;
+  const shapNames = cur ? cur.explanation.top_features.map(t=>t.feature) : [];
+  const limeNames = lime && lime.top_features ? lime.top_features.map(t=>t.feature) : [];
+  const inter = limeNames.filter(x => shapNames.includes(x)).length, uni = new Set([...shapNames,...limeNames]).size;
+  return <>
+    <div className="ovl" onClick={onClose}/>
+    <aside className="drawer" role="dialog" aria-label="Chi tiết cảnh báo">
+      <div className="dr-h">
+        <div className="row" style={{justifyContent:"space-between"}}>
+          <span className="mono muted small">{id}</span>
+          <button className="btn ghost sm" onClick={onClose} aria-label="Đóng"><Icon n="close" s={15}/></button>
+        </div>
+        {cur && <div className="t" style={{marginTop:6}}><Sev s={cur.severity}/><Tag c={cur.cls}/><h2>{cur.mitre ? cur.mitre.name : cur.cls}</h2></div>}
+        {cur && <div className="row small muted" style={{marginTop:6}}><span className="mono">{cur.src_ip}:{cur.src_port} → {cur.dst_ip}:{cur.dst_port}</span>·<span>tin cậy {pct(cur.conf,1)}</span>·<St s={cur.status}/></div>}
+      </div>
+      <div className="dr-tabs">{[["ov","Tổng quan"],["xai","Giải thích"],["feat","Đặc trưng flow"],["tri","Xử lý sự cố"]].map(([k,l]) => <button key={k} className={tab===k?"on":""} onClick={()=>setTab(k)}>{l}</button>)}</div>
+      <div className="dr-b">
+        {err && !cur && <ErrorBox msg={err}/>}
+        {!cur && !err && <Loading/>}
+        {cur && tab==="ov" && <>
+          <div className="kv2">
+            <div><label>Phát hiện lúc</label><b>{tDT(cur.timestamp)}</b><small>{ago(cur.timestamp)}</small></div>
+            <div><label>Độ tin cậy</label><b>{pct(cur.conf,2)}</b><small>ngưỡng sinh cảnh báo 50%</small></div>
+            <div><label>Nguồn</label><b className="mono">{cur.src_ip}:{cur.src_port}</b><small>{cur.src_role}</small></div>
+            <div><label>Đích</label><b className="mono">{cur.dst_ip}:{cur.dst_port}</b><small>{cur.dst_role}{PORTS[String(cur.dst_port)] ? " · "+PORTS[String(cur.dst_port)] : ""}</small></div>
+            <div><label>Giao thức</label><b>{PROTO[cur.protocol]||cur.protocol}</b><small>thời lượng flow {fmtMs(cur.duration_ms)}</small></div>
+            <div><label>Nguồn dữ liệu</label><b>{SRC[cur.source]||cur.source}</b><small>mô hình {cur.model} · XGBoost</small></div>
+          </div>
+          {cur.mitre && <div className="mitre-card" style={{"--mc":CC[cur.cls]}}>
+            <div><span className="mt-id">{cur.mitre.id}</span> · <b>{cur.mitre.name}</b></div>
+            <small className="muted">Tactic: {cur.mitre.tactic}</small>
+            <a href={`https://attack.mitre.org/techniques/${cur.mitre.id}/`} target="_blank" rel="noreferrer">Xem kỹ thuật trên MITRE ATT&CK</a></div>}
+          <h4>Tóm tắt giải thích</h4><div className="why-box">{cur.explanation.summary}</div>
+          <h4>Khuyến nghị xử lý</h4><ol className="pb">{cur.playbook.map((p,i) => <li key={i}>{p}</li>)}</ol>
+          <h4>Cảnh báo khác từ {cur.src_ip} <span className="muted">({n0(cur.src_total_alerts)} tổng)</span></h4>
+          {cur.related.length ? <div className="rel">{cur.related.map(r => <div key={r.alert_id} className="rel-r" onClick={()=>onOpen(r.alert_id)}>
+            <SevIcon s={r.severity}/><Tag c={r.cls}/><span className="mono muted small">→ {r.dst_ip}:{r.dst_port}</span><span className="muted small">{tDT(r.timestamp)}</span></div>)}</div> : <div className="muted">Không có cảnh báo khác.</div>}
+        </>}
+        {cur && tab==="xai" && <>
+          <div className="why-box">{cur.explanation.summary}</div>
+          <h4>SHAP (TreeSHAP chính xác): đóng góp của từng đặc trưng vào lớp {cur.cls}</h4>
+          <Diverging items={toDiv(cur.explanation.top_features)}/>
+          <div className="row" style={{marginTop:14}}>
+            <button className="btn ghost" disabled={lb} onClick={runLime}>{lb ? <><Spin/>LIME đang lấy mẫu (~2–3 giây)…</> : "Đối chiếu bằng LIME"}</button>
+          </div>
+          {lime && (lime.error ? <div style={{marginTop:10}}><ErrorBox msg={lime.error}/></div> : <>
+            <h4>LIME: mô hình tuyến tính cục bộ <span className="muted">({lime.ms} ms)</span></h4>
+            <Diverging items={toDiv(lime.top_features)}/>
+            <div className="note">Trùng đặc trưng giữa SHAP và LIME: <b>{inter}</b>/{uni} (Jaccard {uni ? (inter/uni).toFixed(2) : "-"}). LIME: {lime.summary}</div></>)}
+          <div className="note">SHAP tính chính xác trên cây (~3 ms/flow) nên được gắn vào mọi cảnh báo; LIME xấp xỉ bằng lấy mẫu (~2,5 s) và chỉ dùng để đối chiếu khi điều tra.</div>
+        </>}
+        {cur && tab==="feat" && <FeatureTable features={cur.features} top={shapNames}/>}
+        {cur && tab==="tri" && <>
+          <span className="flabel">Trạng thái</span>
+          <div className="seg">{STS.map(s => <button key={s} className={st===s?"on":""} onClick={()=>setSt(s)}><i style={{background:ST[s].c}}/>{ST[s].l}</button>)}</div>
+          <span className="flabel">Người phụ trách</span>
+          <input className="inp" style={{width:"100%"}} placeholder="vd: analyst-ca-sang" value={asg} onChange={e=>setAsg(e.target.value)}/>
+          <span className="flabel">Ghi chú điều tra</span>
+          <textarea rows="4" placeholder="Kết quả kiểm tra, hành động đã thực hiện…" value={note} onChange={e=>setNote(e.target.value)}/>
+          <div className="row" style={{marginTop:12}}><button className="btn" disabled={saving} onClick={save}>{saving && <Spin/>}Lưu xử lý</button>{saved && <span className="okpill">Đã lưu</span>}</div>
+          <h4>Lịch sử xử lý</h4>
+          <div className="hist">{cur.history.length ? cur.history.slice().reverse().map((h,i) => <div key={i} className="h"><St s={h.status}/> <span className="muted small">{tDT(h.t)}</span>{h.assignee ? <span className="small"> · {h.assignee}</span> : null}{h.note && <div className="h-n">{h.note}</div>}</div>)
+            : <div className="muted">Chưa có thao tác nào. Cảnh báo được tạo lúc {tDT(cur.timestamp)}.</div>}</div>
+        </>}
+      </div>
+    </aside>
+  </>;
+}
+
+/* ---------- page: network map ---------- */
+// The topology is a Graphviz drawing (docs/diagrams/web_network.dot -> /network.svg); live alerts colour its flow edges.
+let netSvg = null;
+function NetMap({g,onNode}){
+  const tip = useTip(), ref = useRef(null), [svg,setSvg] = useState(netSvg);
+  useEffect(() => { if(!svg) fetch("/network.svg").then(r => r.text()).then(t => { netSvg = t; setSvg(t); }); }, []);
+  useEffect(() => {
+    const root = ref.current; if(!root || !svg) return;
+    root.querySelectorAll("title").forEach(t => t.remove());   // Graphviz titles would show as native tooltips
+    const off = [], on = (el, type, f) => { el.addEventListener(type, f); off.push(() => el.removeEventListener(type, f)); };
+    root.querySelectorAll('[id^="e-"]').forEach(el => { el.style.display = "none"; });
+    g.edges.forEach(e => { const el = root.querySelector(`[id="e-${e.src}--${e.dst}"]`); if(!el) return;
+      const c = CC[e.cls], w = Math.min(8, 1.5+Math.log10(e.count+1)*1.3);
+      el.style.display = ""; el.style.cursor = "pointer";
+      el.querySelectorAll("path").forEach(p => { p.setAttribute("stroke", c); p.setAttribute("stroke-width", w); p.setAttribute("stroke-dasharray", e.active ? "none" : "10 7"); p.style.opacity = e.active ? .95 : .6; });
+      el.querySelectorAll("polygon").forEach(p => { p.setAttribute("fill", c); p.setAttribute("stroke", c); });
+      el.querySelectorAll("text").forEach(t => { t.textContent = n0(e.count); t.setAttribute("fill", "var(--fg)"); t.setAttribute("font-weight", "700"); t.setAttribute("stroke", "var(--panel)"); t.setAttribute("stroke-width", "5"); t.setAttribute("paint-order", "stroke"); });
+      on(el, "mousemove", ev => tip.show(ev,<div><div className="tip-h">{e.src} → {e.dst}</div>{Object.entries(e.by_class).map(([cl,v]) => <div key={cl} className="tip-r"><i style={{background:CC[cl]}}/>{cl}<b>{n0(v)}</b></div>)}<div className="tip-r tot">Cổng<b>{e.ports.join(", ")||"-"}</b></div><div className="tip-r">Cao nhất<b>{SEV[e.max_sev].l}</b></div><div className="tip-r">Gần nhất<b>{ago(e.last)}</b></div></div>));
+      on(el, "mouseleave", tip.hide); });
+    const hosts = Object.fromEntries(g.nodes.map(n => [n.ip, n]));
+    root.querySelectorAll('[id^="h-"]').forEach(el => { const ip = el.id.slice(2), n = hosts[ip] || {name:ip, out:0, in:0};
+      el.style.cursor = "pointer";
+      on(el, "click", () => onNode(ip));
+      on(el, "mousemove", ev => tip.show(ev,<div><div className="tip-h">{n.name}</div><div className="tip-r">IP<b className="mono">{ip}</b></div><div className="tip-r">Cảnh báo phát ra<b>{n0(n.out)}</b></div><div className="tip-r">Cảnh báo nhắm tới<b>{n0(n.in)}</b></div><div className="tip-s">Bấm để xem cảnh báo của IP này</div></div>));
+      on(el, "mouseleave", tip.hide); });
+    return () => off.forEach(f => f());
+  }, [svg, g]);
+  if(!svg) return <Loading/>;
+  return <div className="net" ref={ref} role="img" aria-label="Sơ đồ mạng lab và luồng tấn công" dangerouslySetInnerHTML={{__html:svg}}/>;
+}
+function NetworkPage({range,tick,go}){
+  const [g,err] = useApi(`/api/graph?range=${range}`,[tick]);
+  if(err && !g) return <ErrorBox msg={err}/>; if(!g) return <Loading/>;
+  return <>
+    <Card title="Sơ đồ mạng lab & luồng tấn công" sub="Nét đứt: luồng không còn hoạt động. Bấm vào máy để lọc cảnh báo." right={<Legend items={ATT.map(k=>({label:k,color:CC[k]}))}/>}>
+      <NetMap g={g} onNode={ip=>go("alerts",{q:ip})}/>
+    </Card>
+    <Card title="Các luồng có cảnh báo" pad0>
+      <table className="tbl"><thead><tr><th>Nguồn</th><th>Đích</th><th className="num">Cảnh báo</th><th>Loại chính</th><th>Phân bố</th><th>Cổng</th><th>Cao nhất</th><th>Gần nhất</th></tr></thead>
+      <tbody>{g.edges.map((e,i) => <tr key={i} className="click" onClick={()=>go("alerts",{q:e.src})}>
+        <td className="mono">{e.src}</td><td className="mono">{e.dst}</td><td className="num">{n0(e.count)}</td><td><Tag c={e.cls}/></td>
+        <td className="small muted">{Object.entries(e.by_class).map(([c,v]) => `${c} ${n0(v)}`).join(" · ")}</td><td className="mono small">{e.ports.join(", ")}</td><td><Sev s={e.max_sev}/></td><td className="muted small">{ago(e.last)}{e.active && <> · <span className="dot pulse" style={{verticalAlign:"middle"}}/></>}</td></tr>)}
+      {!g.edges.length && <tr><td colSpan="8" className="empty">Không có luồng nào có cảnh báo trong khung thời gian.</td></tr>}</tbody></table>
+    </Card>
+  </>;
+}
+
+/* ---------- page: flow analyzer / model test ---------- */
+function Analyzer(){
+  const [cls,setCls] = useState("WebAttack"), [r,setR] = useState(null), [busy,setBusy] = useState(false), [lime,setLime] = useState(null), [lb,setLb] = useState(false), [showF,setShowF] = useState(false);
+  const run = async body => { setBusy(true); setLime(null); setR(await post("/api/predict",body||{cls})); setBusy(false); window.scrollTo({top:0,behavior:"smooth"}); };
+  const runLime = async () => { setLb(true); setLime(await post("/api/flow_lime",{idx:r.idx,cls:r.predicted})); setLb(false); };
+  const [bc,setBc] = useState("any"), [bn,setBn] = useState(2000), [b,setB] = useState(null), [bb,setBb] = useState(false);
+  const runBatch = async () => { setBb(true); setB(await post("/api/batch_test",{cls:bc,n:+bn})); setBb(false); };
+  const ok = r && !r.error && r.actual===r.predicted;
+  return <div className="gh">
+    <Card title="Phân tích một flow" sub="Lấy ngẫu nhiên 1 flow thật từ tập lab-test (có nhãn), chạy mô hình + SHAP, không ghi vào CSDL">
+      <div className="row">
+        <select value={cls} onChange={e=>setCls(e.target.value)}>{[...CLASSES,"any"].map(c => <option key={c} value={c}>{c==="any"?"Flow bất kỳ":c}</option>)}</select>
+        <button className="btn" disabled={busy} onClick={()=>run()}>{busy ? <Spin/> : <Icon n="search" s={16}/>}Lấy & phân tích</button>
+      </div>
+      {r && (r.error ? <div style={{marginTop:12}}><ErrorBox msg={r.error}/></div> : <div style={{marginTop:14}}>
+        <div className="verdict">
+          <div className="v"><label>Nhãn thật</label><Tag c={r.actual}/></div>
+          <div className="v"><label>Dự đoán</label><Tag c={r.predicted}/></div>
+          <div className="v"><label>Kết quả</label>{ok ? <span className="okpill">ĐÚNG</span> : <span className="badpill">SAI</span>}</div>
+          <div className="v"><label>Tin cậy</label><b>{pct(r.confidence,2)}</b></div>
+          <div className="v"><label>Mức độ</label><Sev s={r.severity}/></div>
+          <div className="v"><label>Thời gian</label><b>{r.ms} ms</b></div>
+        </div>
+        <div className="row small muted" style={{margin:"10px 0 4px"}}><span className="mono">{r.flow.src_ip}:{r.flow.src_port} → {r.flow.dst_ip}:{r.flow.dst_port}</span>· {PROTO[r.flow.proto]||r.flow.proto} · lần chạy {r.flow.run}{r.mitre && <> · {r.mitre.id} {r.mitre.name}</>}</div>
+        <h4 style={{margin:"14px 0 8px",fontSize:13}}>Xác suất theo lớp</h4>
+        <HBars labelW={100} fmt={v=>pct(v,2)} max={1} tipLabel="Xác suất" items={CLASSES.map(c=>({label:c,value:r.proba[c],color:CC[c]}))}/>
+        <h4 style={{margin:"16px 0 8px",fontSize:13}}>SHAP: vì sao mô hình chọn {r.predicted}</h4>
+        <div className="why-box" style={{marginBottom:10}}>{r.explanation.summary}</div>
+        <Diverging items={toDiv(r.explanation.top_features)}/>
+        <div className="row" style={{marginTop:12}}>
+          <button className="btn ghost" disabled={lb} onClick={runLime}>{lb ? <><Spin/>LIME đang chạy…</> : "Đối chiếu bằng LIME"}</button>
+          <button className="btn ghost" onClick={()=>setShowF(x=>!x)}>{showF ? "Ẩn" : "Xem"} {Object.keys(r.features).length} đặc trưng</button>
+        </div>
+        {lime && (lime.error ? <ErrorBox msg={lime.error}/> : <><h4 style={{margin:"14px 0 8px",fontSize:13}}>LIME ({lime.ms} ms)</h4><Diverging items={toDiv(lime.top_features)}/></>)}
+        {showF && <div style={{marginTop:12}}><FeatureTable features={r.features} top={r.explanation.top_features.map(t=>t.feature)}/></div>}
+      </div>)}
+    </Card>
+    <Card title="Kiểm thử mô hình hàng loạt" sub="Chấm N flow lab-test có nhãn qua mô hình đang triển khai để đo accuracy, FPR, độ trễ">
+      <div className="row">
+        <select value={bc} onChange={e=>setBc(e.target.value)}>{[...CLASSES,"any"].map(c => <option key={c} value={c}>{c==="any"?"Trộn mọi lớp":c}</option>)}</select>
+        <input className="inp" type="number" min="10" max="9188" value={bn} onChange={e=>setBn(e.target.value)} style={{width:100}}/><span className="muted small">flow</span>
+        <button className="btn" disabled={bb} onClick={runBatch}>{bb ? <Spin/> : <Icon n="play" s={16}/>}Chạy kiểm thử</button>
+      </div>
+      {b && (b.error ? <div style={{marginTop:12}}><ErrorBox msg={b.error}/></div> : <div style={{marginTop:14}}>
+        <div className="kpis">
+          <Kpi label="Accuracy" value={pct(b.accuracy,2)} sub={`${n0(b.n)} flow`}/>
+          <Kpi label="FPR (BENIGN → tấn công)" value={b.fpr==null ? "-" : pct(b.fpr,2)} sub="tỷ lệ báo động giả"/>
+          <Kpi label="Độ trễ dự đoán" value={<>{b.ms_per_flow}<small> ms/flow</small></>} sub="chỉ phần mô hình"/>
+        </div>
+        <h4 style={{margin:"16px 0 8px",fontSize:13}}>Recall theo lớp thật</h4>
+        <HBars labelW={100} fmt={v=>pct(v,1)} max={1} tipLabel="Recall" items={Object.entries(b.per_class).map(([c,v])=>({label:c,value:v.correct/v.n,color:CC[c],sub:`${n0(v.correct)}/${n0(v.n)} flow đúng`}))}/>
+        <h4 style={{margin:"16px 0 8px",fontSize:13}}>Phân bố dự đoán</h4>
+        <HBars labelW={100} items={CLASSES.map(c=>({label:c,value:b.pred_dist[c],color:CC[c]}))}/>
+        <h4 style={{margin:"16px 0 8px",fontSize:13}}>Flow bị đoán sai {b.errors.length ? `(${b.errors.length} đầu tiên)` : ""}</h4>
+        {b.errors.length ? <table className="tbl"><thead><tr><th>#</th><th>Nhãn thật</th><th>Dự đoán</th><th className="num">Tin cậy</th><th/></tr></thead>
+          <tbody>{b.errors.map(e => <tr key={e.idx}><td className="mono muted">{e.idx}</td><td><Tag c={e.actual}/></td><td><Tag c={e.predicted}/></td><td className="num">{pct(e.conf,1)}</td><td><button className="btn ghost sm" onClick={()=>run({idx:e.idx})}>Phân tích</button></td></tr>)}</tbody></table>
+          : <div className="okpill">Không có flow nào bị đoán sai.</div>}
+      </div>)}
+    </Card>
+  </div>;
+}
+
+/* ---------- page: attack simulation ---------- */
+const SCEN = [
+  {k:"S1",cls:"PortScan",t:"Quét cổng",d:"nmap -sT (TCP connect) quét cổng 1–6000 trên máy victim 10.10.10.20."},
+  {k:"S2",cls:"DoS",t:"Từ chối dịch vụ HTTP",d:"GET flood 40 luồng song song vào Apache/DVWA trong 30 giây."},
+  {k:"S3",cls:"BruteForce",t:"Dò mật khẩu FTP",d:"hydra thử danh sách user × mật khẩu lên dịch vụ FTP của victim."},
+  {k:"S4",cls:"WebAttack",t:"Tấn công ứng dụng web",d:"XSS phản chiếu + lưu trữ vào DVWA (security=low)."},
+];
+function Simulation({tick,go}){
+  const [g,setG] = useState(null), [h] = useApi("/api/health",[tick]);
+  const touched = useRef(false);
+  const [rate,setRate] = useState(20), [ratio,setRatio] = useState(15), [focus,setFocus] = useState("mix");
+  const loadG = () => api("/api/generator").then(j => { if(!j.error) setG(j); });
+  useEffect(() => { loadG(); const t = setInterval(loadG,1500); return () => clearInterval(t); }, []);
+  useEffect(() => { if(g && !touched.current){ touched.current = true; setRate(g.rate); setRatio(Math.round(g.attack_ratio*100)); setFocus(g.focus); } }, [g]);
+  const ctl = async action => { const j = await post("/api/generator",{action,rate:+rate,attack_ratio:ratio/100,focus}); if(!j.error) setG(j); };
+  const [bn,setBn] = useState(300), [bmsg,setBmsg] = useState(null), [bbusy,setBbusy] = useState(null);
+  const burst = async c => { setBbusy(c); setBmsg(null); const r = await post("/api/simulate",{cls:c,n:+bn}); if(r.error){ setBmsg({error:r.error}); setBbusy(null); return; }
+    const t = setInterval(async () => { const s = await api("/api/sim_status"); if(!s.running){ clearInterval(t); setBbusy(null); setBmsg(s.last); } }, 700); };
+  const [atk,setAtk] = useState({});
+  const runAtk = async s => { setAtk(x => ({...x,[s]:{busy:true}})); const r = await post("/api/attack",{scenario:s}); setAtk(x => ({...x,[s]:r})); };
+  const reset = async () => { if(!confirm("Xoá toàn bộ cảnh báo sinh bởi mô phỏng (Bơm thử + Traffic mô phỏng)? Cảnh báo từ sensor live được giữ nguyên.")) return; const r = await post("/api/reset",{}); alert(r.error ? r.error : `Đã xoá ${n0(r.deleted)} cảnh báo mô phỏng.`); };
+  const svc = k => h && h.services.find(s => s.key===k);
+  const sensorOn = svc("sensor") && svc("sensor").ok, liveOn = svc("live") && svc("live").ok;
+  const up = g && g.uptime_s ? g.uptime_s : 0;
+  return <>
+    <Card title="Bộ sinh traffic liên tục" sub="Mỗi giây đưa N flow thật (lab-test) qua đúng đường xử lý của sensor: mô hình → SHAP → cảnh báo. Dùng để demo SOC hoạt động realtime."
+      right={g && (g.running ? <span className="okpill"><span className="dot pulse"/>ĐANG CHẠY</span> : <span className="src">ĐÃ DỪNG</span>)}>
+      <div className="gh">
+        <div>
+          <div className="slider-row"><span>Tốc độ</span><input type="range" min="1" max="200" value={rate} onChange={e=>setRate(+e.target.value)}/><b className="num">{rate} flow/s</b></div>
+          <div className="slider-row"><span>Tỷ lệ tấn công</span><input type="range" min="0" max="100" value={ratio} onChange={e=>setRatio(+e.target.value)}/><b className="num">{ratio}%</b></div>
+          <div className="slider-row"><span>Loại tấn công</span>
+            <select value={focus} onChange={e=>setFocus(e.target.value)}><option value="mix">Trộn cả 4 loại</option>{ATT.map(c => <option key={c} value={c}>{c}</option>)}</select><span/></div>
+          <div className="row" style={{marginTop:12}}>
+            {g && g.running ? <><button className="btn stop" onClick={()=>ctl("stop")}><Icon n="stop" s={16}/>Dừng</button><button className="btn ghost" onClick={()=>ctl("update")}>Áp dụng thông số</button></>
+              : <button className="btn" onClick={()=>ctl("start")}><Icon n="play" s={16}/>Bắt đầu sinh traffic</button>}
+            <button className="btn ghost" onClick={()=>go("overview")}>Xem Tổng quan SOC →</button>
+          </div>
+          {g && g.error && <div style={{marginTop:10}}><ErrorBox msg={g.error}/></div>}
+        </div>
+        <div className="kpis">
+          <Kpi label="Flow đã xử lý" value={n0(g ? g.flows : 0)} sub="kể từ lần bắt đầu"/>
+          <Kpi label="Cảnh báo sinh ra" value={n0(g ? g.alerts : 0)} sub={g && g.flows ? pct(g.alerts/g.flows,1)+" số flow" : "-"}/>
+          <Kpi label="Thời gian chạy" value={`${Math.floor(up/60)}:${String(up%60).padStart(2,"0")}`} sub="phút:giây"/>
+          <Kpi label="Thông lượng đo được" value={<>{h ? h.latency.flows_per_s : "-"}<small> flow/s</small></>} sub={h ? `${h.latency.ms_per_flow ?? "-"} ms/flow` : ""}/>
+        </div>
+      </div>
+    </Card>
+    <Card title="Bơm một đợt tấn công" sub="Đưa ngay N flow của một lớp qua pipeline (nguồn = Bơm thử) để kiểm tra phát hiện + giải thích cho từng loại">
+      <div className="row">
+        <span className="muted">Số flow</span><input className="inp" type="number" min="10" max="3000" value={bn} onChange={e=>setBn(e.target.value)} style={{width:90}}/>
+        {[...ATT,"BENIGN","any"].map(c => <button key={c} className="btn ghost" disabled={!!bbusy} onClick={()=>burst(c)}>{bbusy===c ? <Spin/> : (c==="any" ? null : <i className="sw" style={{width:10,height:10,borderRadius:3,display:"inline-block",background:CC[c]}}/>)}{c==="any" ? "Trộn" : c}</button>)}
+      </div>
+      {bmsg && (bmsg.error ? <div style={{marginTop:10}}><ErrorBox msg={bmsg.error}/></div> :
+        <div className="row" style={{marginTop:10}}><span className="okpill">Đã xử lý {n0(bmsg.flows)} flow lớp {bmsg.class}</span><button className="btn ghost sm" onClick={()=>go("alerts",{source:["simulate"]})}>Xem cảnh báo vừa sinh →</button></div>)}
+    </Card>
+    <Card title="Tấn công thật trong lab (Docker)" sub="Chạy công cụ tấn công thật từ container Kali tới máy victim trong mạng lab cô lập."
+      right={<span className="row small"><span className={"dot "+(sensorOn?"ok":"warn")}/>Sensor {sensorOn?"đang chạy":"tắt"} · <span className={"dot "+(liveOn?"ok":"warn")}/>Live inference {liveOn?"đang chạy":"tắt"}</span>}>
+      {!(sensorOn && liveOn) && <div className="note" style={{marginTop:0,marginBottom:12}}>Lưu ý: sensor/live inference đang tắt: lệnh tấn công vẫn chạy thật trong lab nhưng sẽ không sinh cảnh báo live. Bật pipeline bằng <span className="mono">scripts/run_lab_campaign.sh</span> trên VM, hoặc dùng "Bơm một đợt tấn công" ở trên.</div>}
+      <div className="scen">{SCEN.map(s => { const st = atk[s.k];
+        return <div key={s.k} className="scen-c" style={{"--mc":CC[s.cls]}}>
+          <div className="row" style={{justifyContent:"space-between"}}><b>{s.k} · {s.t}</b><Tag c={s.cls}/></div>
+          <div className="muted small">{s.d}</div>
+          <div className="row"><button className="btn ghost sm" disabled={st && st.busy} onClick={()=>runAtk(s.k)}>{st && st.busy ? <><Spin/>Đang tấn công…</> : <>Chạy {s.k}</>}</button>
+            {st && !st.busy && (st.error ? <span className="badpill">Lỗi</span> : <span className={st.rc===0?"okpill":"badpill"}>rc={st.rc} · {st.seconds}s</span>)}</div>
+          {st && !st.busy && <pre>{st.error || st.tail || "(không có output)"}</pre>}</div>; })}</div>
+    </Card>
+    <Card title="Dọn dữ liệu mô phỏng" sub="Xoá cảnh báo do bộ sinh traffic và các đợt bơm tạo ra, giữ nguyên cảnh báo thật từ sensor">
+      <button className="btn danger" onClick={reset}>Xoá cảnh báo mô phỏng</button>
+    </Card>
+  </>;
+}
+
+/* ---------- page: model & XAI ---------- */
+function ModelPage(){
+  const [d,err] = useApi("/api/performance",[]);
+  const [ic,setIc] = useState("global");
+  if(err && !d) return <ErrorBox msg={err}/>; if(!d) return <Loading/>;
+  const A = d.lab_models.find(m => m.model==="A"), B = d.lab_models.find(m => m.model==="B");
+  const off = d.offline.find(m => m.model==="xgb"), C = d.unseen.find(m => m.model==="C"), ex = d.explanation;
+  const labCls = B ? B.classes : CLASSES;
+  const imp = d.importance;
+  return <>
+    <div className="kpis">
+      <TargetKpi label="Macro-F1 offline (CICIDS2017)" value={off && off.macro_f1} target={0.95} better="high" fmt={f3}/>
+      <TargetKpi label="Macro-F1 lab-test (model B)" value={B && B.macro_f1} target={0.85} better="high" fmt={f3}/>
+      <TargetKpi label="FPR trên traffic bình thường" value={B && B.fpr_benign} target={0.02} better="low" fmt={v=>pct(v,2)}/>
+      <Kpi label="Faithfulness SHAP" value={ex ? f3(ex.overall.faith_drop_shap_topk) : "-"} sub={ex ? <>bỏ top-5 làm xác suất giảm · ngẫu nhiên {f3(ex.overall.faith_drop_random_k)}</> : ""}/>
+    </div>
+    <div className="gh">
+      <Card title="F1 từng lớp trên lab-test: A vs B" sub="A = chỉ học CICIDS2017 · B = XGBoost + lab-train, không dùng Dst Port và đặc trưng TCP của máy, mô hình đang triển khai"
+        right={<Legend items={[{label:"A (chỉ CICIDS2017)",color:"var(--c-BENIGN)"},{label:"B (chính thức)",color:"var(--acc)"}]}/>}>
+        {A && B && <GroupedBars cats={labCls} labelSeries="B (chính thức)" series={[{name:"A (chỉ CICIDS2017)",color:"var(--c-BENIGN)",values:A.per_class_f1},{name:"B (chính thức)",color:"var(--acc)",values:B.per_class_f1}]}/>}
+        <div className="note">Macro-F1: A {f3(A && A.macro_f1)} → B <b>{f3(B && B.macro_f1)}</b>. Domain shift: mô hình chỉ học dataset công khai gần như bỏ sót DoS và WebAttack trong lab.</div>
+      </Card>
+      {B && C && <Card title="Công cụ tấn công chưa từng thấy: B vs C" sub="C học lab-train trừ các biến thể held-out (nmap -sV, slow POST, SSH, sqlmap), chấm trên chính các biến thể đó"
+        right={<Legend items={[{label:"B (lab-test)",color:"var(--acc)"},{label:"C (biến thể mới)",color:"var(--c-BENIGN)"}]}/>}>
+        <GroupedBars cats={labCls} labelSeries="B (lab-test)" series={[{name:"B (lab-test)",color:"var(--acc)",values:B.per_class_f1},{name:"C (biến thể mới)",color:"var(--c-BENIGN)",values:C.per_class_f1}]}/>
+        <div className="note">Macro-F1 C {f3(C.macro_f1)}: hạn chế đã biết, mô hình yếu với công cụ BruteForce/WebAttack chưa gặp khi huấn luyện.</div>
+      </Card>}
+    </div>
+    <div className="gh">
+      {B && <Card title="Ma trận nhầm lẫn: model B trên lab-test" sub="Màu theo tỷ lệ trong hàng (recall); đường chéo = dự đoán đúng">
+        <Heat m={B.confusion_matrix} labels={B.classes}/>
+      </Card>}
+      {off && off.confusion_matrix && <Card title="Ma trận nhầm lẫn: XGBoost trên CICIDS2017 test" sub="Đánh giá offline">
+        <Heat m={off.confusion_matrix} labels={CLASSES}/>
+      </Card>}
+    </div>
+      {imp && <Card title="Đặc trưng quan trọng nhất (mean |SHAP|)" sub="Trên mẫu phân tầng của tập test CICIDS2017"
+        right={<select value={ic} onChange={e=>setIc(e.target.value)}>{imp.columns.map(c => <option key={c} value={c}>{c==="global"?"Toàn cục":c}</option>)}</select>}>
+        <HBars labelW={200} fmt={v=>Number(v).toFixed(4)} tipLabel="mean |SHAP|" items={Object.entries(imp.features[ic]||{}).map(([k,v])=>({label:k,value:v,color:CC[ic]||"var(--acc)"}))}/>
+      </Card>}
+    {ex && <Card title="Chất lượng giải thích (lab-test, model B)" sub={`${ex.n_flows} cảnh báo đúng, top-${ex.k} đặc trưng`}>
+      <div className="gh">
+        <div className="kpis">
+          <Kpi label="SHAP" value={<>{ex.shap_ms_per_flow.toFixed(1)}<small> ms/flow</small></>} sub="chính xác (TreeSHAP)"/>
+          <Kpi label="LIME" value={<>{(ex.overall.lime_ms/1000).toFixed(2)}<small> s/flow</small></>} sub={`chậm hơn ~${Math.round(ex.overall.lime_ms/ex.shap_ms_per_flow)} lần`}/>
+          <Kpi label="Đồng thuận SHAP–LIME" value={f3(ex.overall.jaccard_shap_lime)} sub="Jaccard top-5"/>
+          <Kpi label="LIME ổn định" value={f3(ex.overall.lime_stability)} sub="Jaccard giữa các lần chạy"/>
+        </div>
+        <div><div className="muted small" style={{marginBottom:8}}>Faithfulness theo lớp: xác suất giảm khi thay top-5 đặc trưng SHAP bằng giá trị BENIGN</div>
+          <HBars labelW={100} fmt={f3} max={1} tipLabel="Faithfulness" items={Object.entries(ex.per_class).map(([c,v])=>({label:c,value:v.faith_drop_shap_topk,color:CC[c],sub:`ngẫu nhiên: ${f3(v.faith_drop_random_k)}`}))}/></div>
+      </div>
+    </Card>}
+  </>;
+}
+
+/* ---------- page: system health ---------- */
+function SystemPage({tick}){
+  const [h,err] = useApi("/api/health",[tick]);
+  if(err && !h) return <ErrorBox msg={err}/>; if(!h) return <Loading/>;
+  const L = h.latency;
+  const steps = [["Bắt gói","tcpdump trên bridge lab"],["Trích flow","CICFlowMeter (bản sửa)"],["Đặc trưng",`${h.config.n_features} đặc trưng, chuẩn hoá`],["Phát hiện","XGBoost (CICIDS2017 + lab)"],["Giải thích","TreeSHAP top-5"],["Lưu cảnh báo","SQLite WAL + triage"],["SOC UI","API + React"]];
+  return <>
+    <Card title="Pipeline phát hiện" sub="Luồng dữ liệu từ card mạng tới giao diện SOC">
+      <div className="pipe">{steps.map(([t,s],i) => <React.Fragment key={t}>{i>0 && <div className="arr">→</div>}<div className="stp"><b>{t}</b><small>{s}</small></div></React.Fragment>)}</div>
+    </Card>
+    <div className="kpis">
+      <Kpi label="Thông lượng (60 giây qua)" value={<>{L.flows_per_s}<small> flow/s</small></>} sub="flow được chấm điểm"/>
+      <Kpi label="Độ trễ trung bình" value={<>{L.ms_per_flow ?? "-"}<small> ms/flow</small></>} sub="tiền xử lý + dự đoán + SHAP · mục tiêu ≤ 100"/>
+      <Kpi label="SHAP mỗi cảnh báo" value={<>{L.shap_ms_per_alert ?? "-"}<small> ms</small></>} sub="trung bình theo lô"/>
+      <Kpi label="Bộ sinh traffic" value={h.generator.running ? "Đang chạy" : "Dừng"} sub={`${n0(h.generator.flows)} flow · ${n0(h.generator.alerts)} cảnh báo`}/>
+    </div>
+    <Card title="Trạng thái dịch vụ">
+      <div className="svc">{h.services.map(s => <div key={s.key} className="svc-c">
+        <div className="n">{s.name}<span className="s"><span className={"dot "+(s.ok?"ok":(s.optional?"warn":"bad"))}/>{s.ok ? "Hoạt động" : (s.optional ? "Đang tắt" : "Lỗi")}</span></div>
+        <div className="d">{s.detail}</div></div>)}</div>
+      <div className="note">Dịch vụ "Đang tắt" là tuỳ chọn: sensor/live inference chỉ cần khi chạy tấn công thật; bộ sinh traffic chỉ cần khi demo.</div>
+    </Card>
+    <div className="gh">
+      <Card title="Độ trễ xử lý theo lô" sub="ms/flow của 120 lô gần nhất (mỗi lô = 1 file flow hoặc 1 giây traffic mô phỏng)">
+        <LineChart pts={L.series.map((p,i) => ({x:i,y:p.ms,tipTitle:tDT(p.t),tipLabel:"ms/flow",extra:<div className="tip-r">Lô<b>{n0(p.n)} flow · {p.origin}</b></div>}))} fmtX={(v,i)=>L.series[i] ? tTime(L.series[i].t) : ""} fmtY={v=>v.toFixed(2)} yMin={0}/>
+      </Card>
+      <Card title="Cấu hình đang chạy" pad0>
+        <table className="tbl"><tbody>{Object.entries(h.config).map(([k,v]) => <tr key={k}><td className="muted" style={{width:180}}>{{model:"Mô hình",alert_min_confidence:"Ngưỡng sinh cảnh báo",classes:"Các lớp",lab_network:"Mạng lab",attacker:"IP attacker (lab)",lab_test_flows:"Flow lab-test có nhãn",severity_rule:"Quy tắc mức độ",n_features:"Số đặc trưng"}[k]||k}</td><td className="mono small">{Array.isArray(v) ? v.join(", ") : String(v)}</td></tr>)}</tbody></table>
+      </Card>
+    </div>
+  </>;
+}
+
+/* ---------- shell ---------- */
+const PAGES = [
+  {k:"overview",l:"Tổng quan SOC",i:"dash",sec:"Giám sát",range:true},
+  {k:"alerts",l:"Cảnh báo",i:"alert",sec:"Giám sát",range:true},
+  {k:"network",l:"Bản đồ mạng",i:"net",sec:"Giám sát",range:true},
+  {k:"analyzer",l:"Phân tích flow",i:"search",sec:"Điều tra"},
+  {k:"sim",l:"Mô phỏng tấn công",i:"flask",sec:"Điều tra"},
+  {k:"model",l:"Mô hình & XAI",i:"chip",sec:"Hệ thống"},
+  {k:"system",l:"Sức khỏe hệ thống",i:"server",sec:"Hệ thống"},
+];
+function App(){
+  const [page,setPage] = useState(() => { const h = location.hash.slice(1); return PAGES.some(p=>p.k===h) ? h : "overview"; });
+  const [range,setRange] = useState("24h"), [live,setLive] = useState(true), [tick,setTick] = useState(0), [upd,setUpd] = useState(new Date()), [now,setNow] = useState(new Date());
+  const [drawer,setDrawer] = useState(null), [preset,setPreset] = useState(null), [refreshKey,setRefreshKey] = useState(0);
+  const [feed,setFeed] = useState([]), [toasts,setToasts] = useState([]), [bell,setBell] = useState(0), [gen,setGen] = useState(null);
+  const since = useRef(null), seen = useRef(new Set());
+  useEffect(() => { location.hash = page; if(page==="alerts") setBell(0); }, [page]);
+  useEffect(() => { const f = () => { const h = location.hash.slice(1); if(PAGES.some(p=>p.k===h)) setPage(h); }; window.addEventListener("hashchange",f); return () => window.removeEventListener("hashchange",f); }, []);
+  const lastToast = useRef(0);
+  useEffect(() => { const t = setInterval(() => setNow(new Date()),1000); return () => clearInterval(t); }, []);
+  useEffect(() => { if(!live) return; const t = setInterval(() => { setTick(x=>x+1); setUpd(new Date()); },5000); return () => clearInterval(t); }, [live]);
+  useEffect(() => { const f = () => api("/api/generator").then(j => { if(!j.error) setGen(j); }); f(); const t = setInterval(f,5000); return () => clearInterval(t); }, []);
+  const pushToast = rows => { const id = Date.now()+Math.random(); setToasts(x => [...x.slice(-2),{id,rows}]); setTimeout(() => setToasts(x => x.filter(y => y.id!==id)),7000); };
+  useEffect(() => {
+    let stop = false;
+    const add = rows => rows.filter(r => !seen.current.has(r.alert_id) && seen.current.add(r.alert_id));
+    (async () => { const r = await api("/api/events?since="+encodeURIComponent(new Date(Date.now()-30*60000).toISOString())); if(stop || r.error) return; setFeed(add(r.rows||[])); since.current = r.now; })();
+    const t = setInterval(async () => {
+      if(!since.current || stop) return;
+      const s = new Date(new Date(since.current).getTime()-3000).toISOString();  // overlap: alerts are stamped just before insert
+      const r = await api("/api/events?since="+encodeURIComponent(s)); if(stop || r.error) return; since.current = r.now;
+      const fresh = add(r.rows||[]); if(!fresh.length) return;
+      setFeed(f => [...fresh,...f].slice(0,60));
+      const hot = fresh.filter(x => x.severity==="critical" || x.severity==="high");
+      if(hot.length){ setBell(b => b+hot.length); if(Date.now()-lastToast.current > 10000){ lastToast.current = Date.now(); pushToast(hot); } }  // throttle toasts, bell keeps the full count
+    },4000);
+    return () => { stop = true; clearInterval(t); };
+  }, []);
+  const go = (p,pr) => { setPage(p); if(pr!==undefined) setPreset({...pr,_t:Date.now()}); window.scrollTo({top:0}); };
+  const cur = PAGES.find(p => p.k===page);
+  const props = {range,tick,open:setDrawer,go,feed};
+  let body;
+  if(page==="overview") body = <Overview {...props}/>;
+  else if(page==="alerts") body = <AlertsPage {...props} preset={preset} refreshKey={refreshKey}/>;
+  else if(page==="network") body = <NetworkPage {...props}/>;
+  else if(page==="analyzer") body = <Analyzer/>;
+  else if(page==="sim") body = <Simulation {...props}/>;
+  else if(page==="model") body = <ModelPage/>;
+  else body = <SystemPage {...props}/>;
+  let lastSec = null;
+  return <div className="app">
+    <aside className="side">
+      <div className="brand"><div><b>XAI-IDS</b><small>Security Operations Center</small></div></div>
+      <nav className="nav">{PAGES.map(p => { const head = p.sec!==lastSec; lastSec = p.sec;
+        return <React.Fragment key={p.k}>{head && <div className="sec">{p.sec}</div>}
+          <a className={page===p.k?"on":""} onClick={()=>go(p.k)}><Icon n={p.i}/>{p.l}{p.k==="alerts" && bell>0 && <span className="cnt">{bell>99?"99+":bell}</span>}</a></React.Fragment>; })}</nav>
+      <div className="side-foot">
+        <div className="r"><span className={"dot "+(gen && gen.running ? "pulse" : "")}/>Traffic mô phỏng: {gen && gen.running ? `${gen.rate} flow/s` : "dừng"}</div>
+        <div className="r"><span className="dot ok"/>Mô hình: XGBoost B</div>
+        <div className="r dim small">Lab 10.10.10.0/24 · cô lập</div>
+      </div>
+    </aside>
+    <div className="main">
+      <header className="top">
+        <div><span className="crumb">{cur.sec}</span><h1>{cur.l}</h1></div>
+        <span className="sp"/>
+        {cur.range && <div className="seg" role="group" aria-label="Khung thời gian">{RANGES.map(([k,l]) => <button key={k} className={range===k?"on":""} onClick={()=>setRange(k)}>{l}</button>)}</div>}
+        <button className={"pill-btn"+(live?" on":"")} onClick={()=>setLive(x=>!x)} title="Tự làm mới mỗi 5 giây"><span className="dot"/>{live ? "LIVE" : "TẠM DỪNG"}</button>
+        <span className="muted small">cập nhật {tTime(upd)}</span>
+        <span className="clock">{now.toLocaleDateString("vi-VN")} {now.toLocaleTimeString("vi-VN",{hour12:false})}</span>
+        <button className="pill-btn bell" onClick={()=>go("alerts",{severity:["critical","high"],status:["new"]})} title="Cảnh báo Nghiêm trọng/Cao mới"><Icon n="alert" s={16}/>{bell>0 && <b>{bell>99?"99+":bell}</b>}</button>
+      </header>
+      <main className="content">{body}</main>
+    </div>
+    {drawer && <Drawer id={drawer} onClose={()=>setDrawer(null)} onOpen={setDrawer} onChanged={()=>setRefreshKey(k=>k+1)}/>}
+    {!drawer && <Toasts items={toasts} open={setDrawer} dismiss={id=>setToasts(x=>x.filter(y=>y.id!==id))}/>}
+    <TipLayer/>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

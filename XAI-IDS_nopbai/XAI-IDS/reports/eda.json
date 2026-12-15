@@ -1,0 +1,102 @@
+{
+ "class_counts": {
+  "train": {
+   "BENIGN": 1003139,
+   "DoS": 187314,
+   "PortScan": 97248,
+   "BruteForce": 4845,
+   "WebAttack": 73
+  },
+  "val": {
+   "BENIGN": 216248,
+   "DoS": 41014,
+   "PortScan": 11236,
+   "BruteForce": 1073,
+   "WebAttack": 17
+  },
+  "test": {
+   "BENIGN": 215199,
+   "DoS": 38450,
+   "PortScan": 18947,
+   "BruteForce": 1015,
+   "WebAttack": 14
+  }
+ },
+ "top_correlated_pairs": [
+  [
+   "Fwd URG Flags",
+   "URG Flag Count",
+   1.0
+  ],
+  [
+   "Total Bwd packets",
+   "ACK Flag Count",
+   1.0
+  ],
+  [
+   "Total Fwd Packet",
+   "ACK Flag Count",
+   0.9999
+  ],
+  [
+   "Total Fwd Packet",
+   "Total Bwd packets",
+   0.9998
+  ],
+  [
+   "Bwd Bytes/Bulk Avg",
+   "Bwd Packet/Bulk Avg",
+   0.9996
+  ],
+  [
+   "Flow Duration",
+   "Fwd IAT Total",
+   0.9994
+  ],
+  [
+   "Flow IAT Max",
+   "Fwd IAT Max",
+   0.9989
+  ],
+  [
+   "Flow IAT Max",
+   "Idle Max",
+   0.9983
+  ],
+  [
+   "Total Fwd Packet",
+   "Total Length of Bwd Packet",
+   0.9975
+  ],
+  [
+   "Fwd IAT Max",
+   "Idle Max",
+   0.9973
+  ],
+  [
+   "Total Length of Bwd Packet",
+   "ACK Flag Count",
+   0.9967
+  ],
+  [
+   "Total Bwd packets",
+   "Total Length of Bwd Packet",
+   0.9959
+  ],
+  [
+   "Idle Mean",
+   "Idle Min",
+   0.9899
+  ],
+  [
+   "Bwd Packet Length Max",
+   "Packet Length Max",
+   0.9893
+  ],
+  [
+   "Packet Length Max",
+   "Packet Length Std",
+   0.9884
+  ]
+ ]
+}

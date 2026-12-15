@@ -1,0 +1,48 @@
+# Isolated attack lab (plan §3.2, §4). Runs inside the Vast.ai VM.
+# The network is `internal: true`: no route to the Internet; every attack targets 10.10.10.0/24 only.
+name: xai-lab
+
+networks:
+  xai-lab:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.name: br-xailab   # fixed name so the sensor can tcpdump it
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
+
+services:
+  victim:            # máy A: Apache + DVWA (owns 10.10.10.20)
+    image: vulnerables/web-dvwa
+    hostname: victim
+    networks:
+      xai-lab:
+        ipv4_address: 10.10.10.20
+
+  victim-svc:        # SSH + FTP on the same IP as the victim (shares its network namespace)
+    build: ./victim
+    network_mode: "service:victim"
+    depends_on: [victim]
+
+  attacker:          # Kali
+    build: ./attacker
+    hostname: kali
+    cap_add: [NET_ADMIN, NET_RAW]
+    command: sleep infinity
+    volumes:
+      - ./attacks:/attacks:ro
+      - ../data/lab:/data
+    networks:
+      xai-lab:
+        ipv4_address: 10.10.10.10
+
+  benign:            # normal client traffic (S0 and background during attacks)
+    build: ./benign
+    hostname: client
+    command: bash /benign/benign_loop.sh
+    volumes:
+      - ./benign:/benign:ro
+    networks:
+      xai-lab:
+        ipv4_address: 10.10.10.30

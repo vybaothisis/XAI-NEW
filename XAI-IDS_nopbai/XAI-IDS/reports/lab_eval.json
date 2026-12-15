@@ -1,0 +1,2749 @@
+{
+ "models": [
+  {
+   "model": "A",
+   "n_flows": 22974,
+   "best_tau": 0.9,
+   "tau_chosen_on": "lab-val",
+   "macro_f1": 0.3833,
+   "fpr_benign": 0.0103,
+   "per_class_f1": {
+    "BENIGN": 0.2247,
+    "DoS": 0.0,
+    "PortScan": 0.9974,
+    "BruteForce": 0.6946,
+    "WebAttack": 0.0
+   },
+   "f1_ci95": {
+    "BENIGN": [
+     0.2171,
+     0.2335
+    ],
+    "DoS": [
+     0.0,
+     0.0
+    ],
+    "PortScan": [
+     0.9966,
+     0.9983
+    ],
+    "BruteForce": [
+     0.674,
+     0.7123
+    ],
+    "WebAttack": [
+     0.0,
+     0.0
+    ]
+   },
+   "classes": [
+    "BENIGN",
+    "DoS",
+    "PortScan",
+    "BruteForce",
+    "WebAttack"
+   ],
+   "val_threshold_sweep": [
+    {
+     "tau": 0.0,
+     "macro_f1": 0.4069,
+     "fpr_benign": 0.0212,
+     "per_class_f1": {
+      "BENIGN": 0.2757,
+      "DoS": 0.0,
+      "PortScan": 0.9979,
+      "BruteForce": 0.7262,
+      "WebAttack": 0.0346
+     }
+    },
+    {
+     "tau": 0.5,
+     "macro_f1": 0.4069,
+     "fpr_benign": 0.0212,
+     "per_class_f1": {
+      "BENIGN": 0.2757,
+      "DoS": 0.0,
+      "PortScan": 0.9979,
+      "BruteForce": 0.7262,
+      "WebAttack": 0.0346
+     }
+    },
+    {
+     "tau": 0.7,
+     "macro_f1": 0.4068,
+     "fpr_benign": 0.0212,
+     "per_class_f1": {
+      "BENIGN": 0.2754,
+      "DoS": 0.0,
+      "PortScan": 0.9984,
+      "BruteForce": 0.7256,
+      "WebAttack": 0.0346
+     }
+    },
+    {
+     "tau": 0.9,
+     "macro_f1": 0.3915,
+     "fpr_benign": 0.0142,
+     "per_class_f1": {
+      "BENIGN": 0.2734,
+      "DoS": 0.0,
+      "PortScan": 0.9987,
+      "BruteForce": 0.6855,
+      "WebAttack": 0.0
+     }
+    },
+    {
+     "tau": 0.95,
+     "macro_f1": 0.3851,
+     "fpr_benign": 0.0142,
+     "per_class_f1": {
+      "BENIGN": 0.2718,
+      "DoS": 0.0,
+      "PortScan": 0.9984,
+      "BruteForce": 0.6555,
+      "WebAttack": 0.0
+     }
+    }
+   ],
+   "confusion_matrix": [
+    [
+     2012,
+     0,
+     0,
+     21,
+     0
+    ],
+    [
+     8765,
+     0,
+     16,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     6000,
+     0,
+     0
+    ],
+    [
+     899,
+     0,
+     0,
+     1046,
+     0
+    ],
+    [
+     4200,
+     0,
+     15,
+     0,
+     0
+    ]
+   ],
+   "per_run_detection": [
+    {
+     "run": "L143",
+     "label": "BruteForce",
+     "flows": 36,
+     "detected": 0.5277777777777778
+    },
+    {
+     "run": "L144",
+     "label": "BruteForce",
+     "flows": 160,
+     "detected": 0.50625
+    },
+    {
+     "run": "L145",
+     "label": "BruteForce",
+     "flows": 176,
+     "detected": 0.6306818181818182
+    },
+    {
+     "run": "L146",
+     "label": "BruteForce",
+     "flows": 208,
+     "detected": 0.46153846153846156
+    },
+    {
+     "run": "L147",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 0.0
+    },
+    {
+     "run": "L148",
+     "label": "WebAttack",
+     "flows": 323,
+     "detected": 0.0
+    },
+    {
+     "run": "L149",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 0.0
+    },
+    {
+     "run": "L151",
+     "label": "WebAttack",
+     "flows": 418,
+     "detected": 0.0
+    },
+    {
+     "run": "L153",
+     "label": "WebAttack",
+     "flows": 30,
+     "detected": 0.0
+    },
+    {
+     "run": "L154",
+     "label": "DoS",
+     "flows": 1035,
+     "detected": 0.0
+    },
+    {
+     "run": "L155",
+     "label": "DoS",
+     "flows": 3000,
+     "detected": 0.0
+    },
+    {
+     "run": "L156",
+     "label": "DoS",
+     "flows": 572,
+     "detected": 0.0
+    },
+    {
+     "run": "L157",
+     "label": "DoS",
+     "flows": 3000,
+     "detected": 0.0
+    },
+    {
+     "run": "L160",
+     "label": "PortScan",
+     "flows": 3000,
+     "detected": 1.0
+    },
+    {
+     "run": "L28",
+     "label": "BruteForce",
+     "flows": 16,
+     "detected": 0.5
+    },
+    {
+     "run": "L29",
+     "label": "BruteForce",
+     "flows": 43,
+     "detected": 0.3953488372093023
+    },
+    {
+     "run": "L30",
+     "label": "BruteForce",
+     "flows": 197,
+     "detected": 0.5482233502538071
+    },
+    {
+     "run": "L31",
+     "label": "BruteForce",
+     "flows": 272,
+     "detected": 0.5294117647058824
+    },
+    {
+     "run": "L32",
+     "label": "WebAttack",
+     "flows": 12,
+     "detected": 0.0
+    },
+    {
+     "run": "L33",
+     "label": "WebAttack",
+     "flows": 323,
+     "detected": 0.0
+    },
+    {
+     "run": "L34",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 0.0
+    },
+    {
+     "run": "L35",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.0
+    },
+    {
+     "run": "L36",
+     "label": "WebAttack",
+     "flows": 724,
+     "detected": 0.0
+    },
+    {
+     "run": "L37",
+     "label": "WebAttack",
+     "flows": 394,
+     "detected": 0.0
+    },
+    {
+     "run": "L38",
+     "label": "WebAttack",
+     "flows": 30,
+     "detected": 0.0
+    },
+    {
+     "run": "L63",
+     "label": "BruteForce",
+     "flows": 16,
+     "detected": 0.5
+    },
+    {
+     "run": "L64",
+     "label": "BruteForce",
+     "flows": 39,
+     "detected": 0.6153846153846154
+    },
+    {
+     "run": "L65",
+     "label": "BruteForce",
+     "flows": 201,
+     "detected": 0.5422885572139303
+    },
+    {
+     "run": "L66",
+     "label": "BruteForce",
+     "flows": 272,
+     "detected": 0.5882352941176471
+    },
+    {
+     "run": "L67",
+     "label": "BruteForce",
+     "flows": 273,
+     "detected": 0.5274725274725275
+    },
+    {
+     "run": "L68",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 0.0
+    },
+    {
+     "run": "L69",
+     "label": "WebAttack",
+     "flows": 324,
+     "detected": 0.0
+    },
+    {
+     "run": "L70",
+     "label": "WebAttack",
+     "flows": 46,
+     "detected": 0.0
+    },
+    {
+     "run": "L71",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.0
+    },
+    {
+     "run": "L72",
+     "label": "WebAttack",
+     "flows": 723,
+     "detected": 0.0
+    },
+    {
+     "run": "L73",
+     "label": "WebAttack",
+     "flows": 395,
+     "detected": 0.0
+    },
+    {
+     "run": "L74",
+     "label": "WebAttack",
+     "flows": 30,
+     "detected": 0.0
+    },
+    {
+     "run": "L90",
+     "label": "PortScan",
+     "flows": 3000,
+     "detected": 1.0
+    },
+    {
+     "run": "L93",
+     "label": "BruteForce",
+     "flows": 36,
+     "detected": 0.4722222222222222
+    },
+    {
+     "run": "L96",
+     "label": "WebAttack",
+     "flows": 323,
+     "detected": 0.0
+    },
+    {
+     "run": "L99",
+     "label": "DoS",
+     "flows": 1174,
+     "detected": 0.0
+    }
+   ]
+  },
+  {
+   "model": "B",
+   "n_flows": 22974,
+   "best_tau": 0.0,
+   "tau_chosen_on": "lab-val",
+   "macro_f1": 0.9732,
+   "fpr_benign": 0.0039,
+   "per_class_f1": {
+    "BENIGN": 0.9338,
+    "DoS": 0.9742,
+    "PortScan": 1.0,
+    "BruteForce": 0.9607,
+    "WebAttack": 0.9974
+   },
+   "f1_ci95": {
+    "BENIGN": [
+     0.9241,
+     0.9404
+    ],
+    "DoS": [
+     0.9719,
+     0.9764
+    ],
+    "PortScan": [
+     1.0,
+     1.0
+    ],
+    "BruteForce": [
+     0.9547,
+     0.9674
+    ],
+    "WebAttack": [
+     0.9964,
+     0.9983
+    ]
+   },
+   "classes": [
+    "BENIGN",
+    "DoS",
+    "PortScan",
+    "BruteForce",
+    "WebAttack"
+   ],
+   "val_threshold_sweep": [
+    {
+     "tau": 0.0,
+     "macro_f1": 0.9616,
+     "fpr_benign": 0.0094,
+     "per_class_f1": {
+      "BENIGN": 0.9382,
+      "DoS": 0.944,
+      "PortScan": 0.9998,
+      "BruteForce": 0.9265,
+      "WebAttack": 0.9993
+     }
+    },
+    {
+     "tau": 0.5,
+     "macro_f1": 0.9615,
+     "fpr_benign": 0.0086,
+     "per_class_f1": {
+      "BENIGN": 0.9355,
+      "DoS": 0.944,
+      "PortScan": 0.9998,
+      "BruteForce": 0.9288,
+      "WebAttack": 0.9993
+     }
+    },
+    {
+     "tau": 0.7,
+     "macro_f1": 0.9596,
+     "fpr_benign": 0.0086,
+     "per_class_f1": {
+      "BENIGN": 0.9052,
+      "DoS": 0.9431,
+      "PortScan": 0.9994,
+      "BruteForce": 0.9511,
+      "WebAttack": 0.9991
+     }
+    },
+    {
+     "tau": 0.9,
+     "macro_f1": 0.9583,
+     "fpr_benign": 0.0086,
+     "per_class_f1": {
+      "BENIGN": 0.8757,
+      "DoS": 0.9431,
+      "PortScan": 0.9989,
+      "BruteForce": 0.9757,
+      "WebAttack": 0.9982
+     }
+    },
+    {
+     "tau": 0.95,
+     "macro_f1": 0.7642,
+     "fpr_benign": 0.0079,
+     "per_class_f1": {
+      "BENIGN": 0.3716,
+      "DoS": 0.9428,
+      "PortScan": 0.5229,
+      "BruteForce": 0.9865,
+      "WebAttack": 0.9974
+     }
+    }
+   ],
+   "confusion_matrix": [
+    [
+     2025,
+     0,
+     0,
+     6,
+     2
+    ],
+    [
+     274,
+     8340,
+     0,
+     153,
+     14
+    ],
+    [
+     0,
+     0,
+     6000,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     1945,
+     0
+    ],
+    [
+     5,
+     1,
+     0,
+     0,
+     4209
+    ]
+   ],
+   "per_run_detection": [
+    {
+     "run": "L143",
+     "label": "BruteForce",
+     "flows": 36,
+     "detected": 1.0
+    },
+    {
+     "run": "L144",
+     "label": "BruteForce",
+     "flows": 160,
+     "detected": 1.0
+    },
+    {
+     "run": "L145",
+     "label": "BruteForce",
+     "flows": 176,
+     "detected": 1.0
+    },
+    {
+     "run": "L146",
+     "label": "BruteForce",
+     "flows": 208,
+     "detected": 1.0
+    },
+    {
+     "run": "L147",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 1.0
+    },
+    {
+     "run": "L148",
+     "label": "WebAttack",
+     "flows": 323,
+     "detected": 1.0
+    },
+    {
+     "run": "L149",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 0.9761904761904762
+    },
+    {
+     "run": "L151",
+     "label": "WebAttack",
+     "flows": 418,
+     "detected": 1.0
+    },
+    {
+     "run": "L153",
+     "label": "WebAttack",
+     "flows": 30,
+     "detected": 1.0
+    },
+    {
+     "run": "L154",
+     "label": "DoS",
+     "flows": 1035,
+     "detected": 0.6318840579710145
+    },
+    {
+     "run": "L155",
+     "label": "DoS",
+     "flows": 3000,
+     "detected": 0.9993333333333333
+    },
+    {
+     "run": "L156",
+     "label": "DoS",
+     "flows": 572,
+     "detected": 0.9230769230769231
+    },
+    {
+     "run": "L157",
+     "label": "DoS",
+     "flows": 3000,
+     "detected": 1.0
+    },
+    {
+     "run": "L160",
+     "label": "PortScan",
+     "flows": 3000,
+     "detected": 1.0
+    },
+    {
+     "run": "L28",
+     "label": "BruteForce",
+     "flows": 16,
+     "detected": 1.0
+    },
+    {
+     "run": "L29",
+     "label": "BruteForce",
+     "flows": 43,
+     "detected": 1.0
+    },
+    {
+     "run": "L30",
+     "label": "BruteForce",
+     "flows": 197,
+     "detected": 1.0
+    },
+    {
+     "run": "L31",
+     "label": "BruteForce",
+     "flows": 272,
+     "detected": 1.0
+    },
+    {
+     "run": "L32",
+     "label": "WebAttack",
+     "flows": 12,
+     "detected": 1.0
+    },
+    {
+     "run": "L33",
+     "label": "WebAttack",
+     "flows": 323,
+     "detected": 1.0
+    },
+    {
+     "run": "L34",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 1.0
+    },
+    {
+     "run": "L35",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.8
+    },
+    {
+     "run": "L36",
+     "label": "WebAttack",
+     "flows": 724,
+     "detected": 0.9986187845303868
+    },
+    {
+     "run": "L37",
+     "label": "WebAttack",
+     "flows": 394,
+     "detected": 1.0
+    },
+    {
+     "run": "L38",
+     "label": "WebAttack",
+     "flows": 30,
+     "detected": 1.0
+    },
+    {
+     "run": "L63",
+     "label": "BruteForce",
+     "flows": 16,
+     "detected": 1.0
+    },
+    {
+     "run": "L64",
+     "label": "BruteForce",
+     "flows": 39,
+     "detected": 1.0
+    },
+    {
+     "run": "L65",
+     "label": "BruteForce",
+     "flows": 201,
+     "detected": 1.0
+    },
+    {
+     "run": "L66",
+     "label": "BruteForce",
+     "flows": 272,
+     "detected": 1.0
+    },
+    {
+     "run": "L67",
+     "label": "BruteForce",
+     "flows": 273,
+     "detected": 1.0
+    },
+    {
+     "run": "L68",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 1.0
+    },
+    {
+     "run": "L69",
+     "label": "WebAttack",
+     "flows": 324,
+     "detected": 0.9969135802469136
+    },
+    {
+     "run": "L70",
+     "label": "WebAttack",
+     "flows": 46,
+     "detected": 1.0
+    },
+    {
+     "run": "L71",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 1.0
+    },
+    {
+     "run": "L72",
+     "label": "WebAttack",
+     "flows": 723,
+     "detected": 1.0
+    },
+    {
+     "run": "L73",
+     "label": "WebAttack",
+     "flows": 395,
+     "detected": 0.9974683544303797
+    },
+    {
+     "run": "L74",
+     "label": "WebAttack",
+     "flows": 30,
+     "detected": 1.0
+    },
+    {
+     "run": "L90",
+     "label": "PortScan",
+     "flows": 3000,
+     "detected": 1.0
+    },
+    {
+     "run": "L93",
+     "label": "BruteForce",
+     "flows": 36,
+     "detected": 1.0
+    },
+    {
+     "run": "L96",
+     "label": "WebAttack",
+     "flows": 323,
+     "detected": 1.0
+    },
+    {
+     "run": "L99",
+     "label": "DoS",
+     "flows": 1174,
+     "detected": 0.9880749574105622
+    }
+   ]
+  },
+  {
+   "model": "Bport",
+   "n_flows": 22974,
+   "best_tau": 0.0,
+   "tau_chosen_on": "lab-val",
+   "macro_f1": 0.9888,
+   "fpr_benign": 0.0049,
+   "per_class_f1": {
+    "BENIGN": 0.9811,
+    "DoS": 0.9873,
+    "PortScan": 0.9994,
+    "BruteForce": 0.9961,
+    "WebAttack": 0.9802
+   },
+   "f1_ci95": {
+    "BENIGN": [
+     0.9771,
+     0.9852
+    ],
+    "DoS": [
+     0.9856,
+     0.9891
+    ],
+    "PortScan": [
+     0.9989,
+     0.9998
+    ],
+    "BruteForce": [
+     0.9942,
+     0.9979
+    ],
+    "WebAttack": [
+     0.9774,
+     0.983
+    ]
+   },
+   "classes": [
+    "BENIGN",
+    "DoS",
+    "PortScan",
+    "BruteForce",
+    "WebAttack"
+   ],
+   "val_threshold_sweep": [
+    {
+     "tau": 0.0,
+     "macro_f1": 0.9978,
+     "fpr_benign": 0.0079,
+     "per_class_f1": {
+      "BENIGN": 0.9933,
+      "DoS": 0.9999,
+      "PortScan": 0.9997,
+      "BruteForce": 0.9968,
+      "WebAttack": 0.9996
+     }
+    },
+    {
+     "tau": 0.5,
+     "macro_f1": 0.9976,
+     "fpr_benign": 0.0079,
+     "per_class_f1": {
+      "BENIGN": 0.9925,
+      "DoS": 0.9999,
+      "PortScan": 0.9995,
+      "BruteForce": 0.9968,
+      "WebAttack": 0.9996
+     }
+    },
+    {
+     "tau": 0.7,
+     "macro_f1": 0.9935,
+     "fpr_benign": 0.0079,
+     "per_class_f1": {
+      "BENIGN": 0.9756,
+      "DoS": 0.9999,
+      "PortScan": 0.9959,
+      "BruteForce": 0.9968,
+      "WebAttack": 0.9993
+     }
+    },
+    {
+     "tau": 0.9,
+     "macro_f1": 0.8169,
+     "fpr_benign": 0.0071,
+     "per_class_f1": {
+      "BENIGN": 0.4443,
+      "DoS": 0.9997,
+      "PortScan": 0.6462,
+      "BruteForce": 0.9958,
+      "WebAttack": 0.9982
+     }
+    },
+    {
+     "tau": 0.95,
+     "macro_f1": 0.7591,
+     "fpr_benign": 0.0071,
+     "per_class_f1": {
+      "BENIGN": 0.3671,
+      "DoS": 0.9995,
+      "PortScan": 0.4365,
+      "BruteForce": 0.9945,
+      "WebAttack": 0.998
+     }
+    }
+   ],
+   "confusion_matrix": [
+    [
+     2023,
+     0,
+     0,
+     8,
+     2
+    ],
+    [
+     55,
+     8562,
+     0,
+     0,
+     164
+    ],
+    [
+     5,
+     0,
+     5995,
+     0,
+     0
+    ],
+    [
+     5,
+     0,
+     2,
+     1938,
+     0
+    ],
+    [
+     3,
+     1,
+     0,
+     0,
+     4211
+    ]
+   ],
+   "per_run_detection": [
+    {
+     "run": "L143",
+     "label": "BruteForce",
+     "flows": 36,
+     "detected": 1.0
+    },
+    {
+     "run": "L144",
+     "label": "BruteForce",
+     "flows": 160,
+     "detected": 1.0
+    },
+    {
+     "run": "L145",
+     "label": "BruteForce",
+     "flows": 176,
+     "detected": 1.0
+    },
+    {
+     "run": "L146",
+     "label": "BruteForce",
+     "flows": 208,
+     "detected": 1.0
+    },
+    {
+     "run": "L147",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 1.0
+    },
+    {
+     "run": "L148",
+     "label": "WebAttack",
+     "flows": 323,
+     "detected": 1.0
+    },
+    {
+     "run": "L149",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 0.9761904761904762
+    },
+    {
+     "run": "L151",
+     "label": "WebAttack",
+     "flows": 418,
+     "detected": 1.0
+    },
+    {
+     "run": "L153",
+     "label": "WebAttack",
+     "flows": 30,
+     "detected": 1.0
+    },
+    {
+     "run": "L154",
+     "label": "DoS",
+     "flows": 1035,
+     "detected": 0.9990338164251208
+    },
+    {
+     "run": "L155",
+     "label": "DoS",
+     "flows": 3000,
+     "detected": 1.0
+    },
+    {
+     "run": "L156",
+     "label": "DoS",
+     "flows": 572,
+     "detected": 0.9248251748251748
+    },
+    {
+     "run": "L157",
+     "label": "DoS",
+     "flows": 3000,
+     "detected": 1.0
+    },
+    {
+     "run": "L160",
+     "label": "PortScan",
+     "flows": 3000,
+     "detected": 0.9996666666666667
+    },
+    {
+     "run": "L28",
+     "label": "BruteForce",
+     "flows": 16,
+     "detected": 1.0
+    },
+    {
+     "run": "L29",
+     "label": "BruteForce",
+     "flows": 43,
+     "detected": 0.9534883720930233
+    },
+    {
+     "run": "L30",
+     "label": "BruteForce",
+     "flows": 197,
+     "detected": 1.0
+    },
+    {
+     "run": "L31",
+     "label": "BruteForce",
+     "flows": 272,
+     "detected": 1.0
+    },
+    {
+     "run": "L32",
+     "label": "WebAttack",
+     "flows": 12,
+     "detected": 1.0
+    },
+    {
+     "run": "L33",
+     "label": "WebAttack",
+     "flows": 323,
+     "detected": 1.0
+    },
+    {
+     "run": "L34",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 1.0
+    },
+    {
+     "run": "L35",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.8
+    },
+    {
+     "run": "L36",
+     "label": "WebAttack",
+     "flows": 724,
+     "detected": 0.9986187845303868
+    },
+    {
+     "run": "L37",
+     "label": "WebAttack",
+     "flows": 394,
+     "detected": 1.0
+    },
+    {
+     "run": "L38",
+     "label": "WebAttack",
+     "flows": 30,
+     "detected": 1.0
+    },
+    {
+     "run": "L63",
+     "label": "BruteForce",
+     "flows": 16,
+     "detected": 1.0
+    },
+    {
+     "run": "L64",
+     "label": "BruteForce",
+     "flows": 39,
+     "detected": 1.0
+    },
+    {
+     "run": "L65",
+     "label": "BruteForce",
+     "flows": 201,
+     "detected": 1.0
+    },
+    {
+     "run": "L66",
+     "label": "BruteForce",
+     "flows": 272,
+     "detected": 1.0
+    },
+    {
+     "run": "L67",
+     "label": "BruteForce",
+     "flows": 273,
+     "detected": 0.9816849816849816
+    },
+    {
+     "run": "L68",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 1.0
+    },
+    {
+     "run": "L69",
+     "label": "WebAttack",
+     "flows": 324,
+     "detected": 1.0
+    },
+    {
+     "run": "L70",
+     "label": "WebAttack",
+     "flows": 46,
+     "detected": 1.0
+    },
+    {
+     "run": "L71",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 1.0
+    },
+    {
+     "run": "L72",
+     "label": "WebAttack",
+     "flows": 723,
+     "detected": 1.0
+    },
+    {
+     "run": "L73",
+     "label": "WebAttack",
+     "flows": 395,
+     "detected": 1.0
+    },
+    {
+     "run": "L74",
+     "label": "WebAttack",
+     "flows": 30,
+     "detected": 1.0
+    },
+    {
+     "run": "L90",
+     "label": "PortScan",
+     "flows": 3000,
+     "detected": 0.9986666666666667
+    },
+    {
+     "run": "L93",
+     "label": "BruteForce",
+     "flows": 36,
+     "detected": 1.0
+    },
+    {
+     "run": "L96",
+     "label": "WebAttack",
+     "flows": 323,
+     "detected": 1.0
+    },
+    {
+     "run": "L99",
+     "label": "DoS",
+     "flows": 1174,
+     "detected": 0.8509369676320273
+    }
+   ]
+  }
+ ],
+ "live_latency": [
+  {
+   "run_id": "L01",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L02",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L03",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L04",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L05",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L06",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L07",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L08",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L09",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L10",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L11",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L12",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L13",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L14",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L15",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L16",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L17",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L18",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L19",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L20",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L21",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L22",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L23",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L24",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L25",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L26",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L27",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L28",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L29",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L30",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L31",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L32",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L33",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L34",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L35",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L36",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L37",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L38",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L39",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L40",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L41",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L42",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L43",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L44",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L45",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L46",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L47",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L48",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L49",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L50",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L51",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L52",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L53",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L54",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L55",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L56",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L57",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L58",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L59",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L60",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L61",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L62",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L63",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L64",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L65",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L66",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L67",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L68",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L69",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L70",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L71",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L72",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L73",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L74",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L75",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L76",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L77",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L78",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L79",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L80",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L81",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L82",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L83",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L84",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L85",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L86",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L88",
+   "label": "PortScan",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L89",
+   "label": "PortScan",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L90",
+   "label": "PortScan",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L91",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L92",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L93",
+   "label": "BruteForce",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L94",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L95",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L96",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L97",
+   "label": "DoS",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L98",
+   "label": "DoS",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L99",
+   "label": "DoS",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L102",
+   "label": "BruteForce",
+   "alerts": 28,
+   "correct_alerts": 28,
+   "latency_s": 32.14
+  },
+  {
+   "run_id": "L103",
+   "label": "BruteForce",
+   "alerts": 38,
+   "correct_alerts": 38,
+   "latency_s": 1.1400000000000001
+  },
+  {
+   "run_id": "L104",
+   "label": "BruteForce",
+   "alerts": 222,
+   "correct_alerts": 219,
+   "latency_s": 22.576
+  },
+  {
+   "run_id": "L105",
+   "label": "BruteForce",
+   "alerts": 213,
+   "correct_alerts": 210,
+   "latency_s": 60.269
+  },
+  {
+   "run_id": "L106",
+   "label": "BruteForce",
+   "alerts": 75,
+   "correct_alerts": 64,
+   "latency_s": 19.257
+  },
+  {
+   "run_id": "L107",
+   "label": "WebAttack",
+   "alerts": 11,
+   "correct_alerts": 11,
+   "latency_s": 34.008
+  },
+  {
+   "run_id": "L108",
+   "label": "WebAttack",
+   "alerts": 11,
+   "correct_alerts": 11,
+   "latency_s": 4.008
+  },
+  {
+   "run_id": "L109",
+   "label": "WebAttack",
+   "alerts": 10,
+   "correct_alerts": 10,
+   "latency_s": 55.492
+  },
+  {
+   "run_id": "L110",
+   "label": "WebAttack",
+   "alerts": 0,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L111",
+   "label": "WebAttack",
+   "alerts": 1,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L112",
+   "label": "WebAttack",
+   "alerts": 1,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L113",
+   "label": "WebAttack",
+   "alerts": 1,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L114",
+   "label": "DoS",
+   "alerts": 26,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L115",
+   "label": "DoS",
+   "alerts": 3215,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L116",
+   "label": "DoS",
+   "alerts": 9214,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L117",
+   "label": "DoS",
+   "alerts": 14214,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L118",
+   "label": "PortScan",
+   "alerts": 14163,
+   "correct_alerts": 14163,
+   "latency_s": 6.805
+  },
+  {
+   "run_id": "L119",
+   "label": "PortScan",
+   "alerts": 14151,
+   "correct_alerts": 14151,
+   "latency_s": 2.903
+  },
+  {
+   "run_id": "L120",
+   "label": "PortScan",
+   "alerts": 11000,
+   "correct_alerts": 11000,
+   "latency_s": 12.974
+  },
+  {
+   "run_id": "L122",
+   "label": "BruteForce",
+   "alerts": 25,
+   "correct_alerts": 25,
+   "latency_s": 23.351
+  },
+  {
+   "run_id": "L123",
+   "label": "BruteForce",
+   "alerts": 25,
+   "correct_alerts": 25,
+   "latency_s": 21.637
+  },
+  {
+   "run_id": "L124",
+   "label": "BruteForce",
+   "alerts": 187,
+   "correct_alerts": 179,
+   "latency_s": 47.088
+  },
+  {
+   "run_id": "L125",
+   "label": "BruteForce",
+   "alerts": 202,
+   "correct_alerts": 189,
+   "latency_s": 42.767
+  },
+  {
+   "run_id": "L126",
+   "label": "BruteForce",
+   "alerts": 106,
+   "correct_alerts": 79,
+   "latency_s": 8.131
+  },
+  {
+   "run_id": "L127",
+   "label": "WebAttack",
+   "alerts": 26,
+   "correct_alerts": 19,
+   "latency_s": 8.548
+  },
+  {
+   "run_id": "L128",
+   "label": "WebAttack",
+   "alerts": 22,
+   "correct_alerts": 18,
+   "latency_s": 82.523
+  },
+  {
+   "run_id": "L129",
+   "label": "WebAttack",
+   "alerts": 89,
+   "correct_alerts": 18,
+   "latency_s": 52.523
+  },
+  {
+   "run_id": "L130",
+   "label": "WebAttack",
+   "alerts": 74,
+   "correct_alerts": 3,
+   "latency_s": 14.779
+  },
+  {
+   "run_id": "L131",
+   "label": "WebAttack",
+   "alerts": 71,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L132",
+   "label": "WebAttack",
+   "alerts": 71,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L133",
+   "label": "WebAttack",
+   "alerts": 71,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L134",
+   "label": "DoS",
+   "alerts": 110,
+   "correct_alerts": 3,
+   "latency_s": 25.277
+  },
+  {
+   "run_id": "L135",
+   "label": "DoS",
+   "alerts": 3215,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L136",
+   "label": "DoS",
+   "alerts": 9213,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L137",
+   "label": "DoS",
+   "alerts": 9213,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L138",
+   "label": "PortScan",
+   "alerts": 9151,
+   "correct_alerts": 9151,
+   "latency_s": 23.646
+  },
+  {
+   "run_id": "L139",
+   "label": "PortScan",
+   "alerts": 6000,
+   "correct_alerts": 6000,
+   "latency_s": 24.795
+  },
+  {
+   "run_id": "L140",
+   "label": "PortScan",
+   "alerts": 6000,
+   "correct_alerts": 6000,
+   "latency_s": 4.795
+  },
+  {
+   "run_id": "L142",
+   "label": "BruteForce",
+   "alerts": 44,
+   "correct_alerts": 44,
+   "latency_s": 52.088
+  },
+  {
+   "run_id": "L143",
+   "label": "BruteForce",
+   "alerts": 52,
+   "correct_alerts": 52,
+   "latency_s": 24.088
+  },
+  {
+   "run_id": "L144",
+   "label": "BruteForce",
+   "alerts": 194,
+   "correct_alerts": 192,
+   "latency_s": 23.686
+  },
+  {
+   "run_id": "L145",
+   "label": "BruteForce",
+   "alerts": 228,
+   "correct_alerts": 226,
+   "latency_s": 9.381
+  },
+  {
+   "run_id": "L146",
+   "label": "BruteForce",
+   "alerts": 147,
+   "correct_alerts": 112,
+   "latency_s": 64.544
+  },
+  {
+   "run_id": "L147",
+   "label": "WebAttack",
+   "alerts": 51,
+   "correct_alerts": 32,
+   "latency_s": 31.999
+  },
+  {
+   "run_id": "L148",
+   "label": "WebAttack",
+   "alerts": 35,
+   "correct_alerts": 32,
+   "latency_s": 1.999
+  },
+  {
+   "run_id": "L149",
+   "label": "WebAttack",
+   "alerts": 93,
+   "correct_alerts": 31,
+   "latency_s": 23.61
+  },
+  {
+   "run_id": "L150",
+   "label": "WebAttack",
+   "alerts": 59,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L151",
+   "label": "WebAttack",
+   "alerts": 59,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L152",
+   "label": "WebAttack",
+   "alerts": 61,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L153",
+   "label": "WebAttack",
+   "alerts": 62,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L154",
+   "label": "DoS",
+   "alerts": 83,
+   "correct_alerts": 1,
+   "latency_s": 25.28
+  },
+  {
+   "run_id": "L155",
+   "label": "DoS",
+   "alerts": 175,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L156",
+   "label": "DoS",
+   "alerts": 5172,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L157",
+   "label": "DoS",
+   "alerts": 5172,
+   "correct_alerts": 0,
+   "latency_s": null
+  },
+  {
+   "run_id": "L158",
+   "label": "PortScan",
+   "alerts": 5000,
+   "correct_alerts": 5000,
+   "latency_s": 78.951
+  },
+  {
+   "run_id": "L159",
+   "label": "PortScan",
+   "alerts": 5000,
+   "correct_alerts": 5000,
+   "latency_s": 51.951
+  },
+  {
+   "run_id": "L160",
+   "label": "PortScan",
+   "alerts": 5000,
+   "correct_alerts": 5000,
+   "latency_s": 30.951
+  }
+ ],
+ "unseen": [
+  {
+   "model": "C",
+   "n_flows": 11422,
+   "best_tau": 0.0,
+   "tau_chosen_on": "lab-val",
+   "macro_f1": 0.6952,
+   "fpr_benign": 0.0044,
+   "per_class_f1": {
+    "BENIGN": 0.6553,
+    "DoS": 0.9038,
+    "PortScan": 0.9974,
+    "BruteForce": 0.4097,
+    "WebAttack": 0.5096
+   },
+   "f1_ci95": {
+    "BENIGN": [
+     0.6402,
+     0.669
+    ],
+    "DoS": [
+     0.8858,
+     0.9206
+    ],
+    "PortScan": [
+     0.9966,
+     0.9982
+    ],
+    "BruteForce": [
+     0.3883,
+     0.436
+    ],
+    "WebAttack": [
+     0.4691,
+     0.5526
+    ]
+   },
+   "classes": [
+    "BENIGN",
+    "DoS",
+    "PortScan",
+    "BruteForce",
+    "WebAttack"
+   ],
+   "val_threshold_sweep": [
+    {
+     "tau": 0.0,
+     "macro_f1": 0.9377,
+     "fpr_benign": 0.0147,
+     "per_class_f1": {
+      "BENIGN": 0.8072,
+      "DoS": 0.9443,
+      "PortScan": 1.0,
+      "BruteForce": 0.938,
+      "WebAttack": 0.9991
+     }
+    },
+    {
+     "tau": 0.5,
+     "macro_f1": 0.9371,
+     "fpr_benign": 0.0147,
+     "per_class_f1": {
+      "BENIGN": 0.8018,
+      "DoS": 0.944,
+      "PortScan": 1.0,
+      "BruteForce": 0.9408,
+      "WebAttack": 0.9991
+     }
+    },
+    {
+     "tau": 0.7,
+     "macro_f1": 0.9365,
+     "fpr_benign": 0.0092,
+     "per_class_f1": {
+      "BENIGN": 0.7812,
+      "DoS": 0.944,
+      "PortScan": 1.0,
+      "BruteForce": 0.9581,
+      "WebAttack": 0.9991
+     }
+    },
+    {
+     "tau": 0.9,
+     "macro_f1": 0.7608,
+     "fpr_benign": 0.0,
+     "per_class_f1": {
+      "BENIGN": 0.33,
+      "DoS": 0.943,
+      "PortScan": 0.5546,
+      "BruteForce": 0.9781,
+      "WebAttack": 0.9984
+     }
+    },
+    {
+     "tau": 0.95,
+     "macro_f1": 0.6764,
+     "fpr_benign": 0.0,
+     "per_class_f1": {
+      "BENIGN": 0.2632,
+      "DoS": 0.9427,
+      "PortScan": 0.196,
+      "BruteForce": 0.9819,
+      "WebAttack": 0.9982
+     }
+    }
+   ],
+   "confusion_matrix": [
+    [
+     2024,
+     1,
+     0,
+     4,
+     4
+    ],
+    [
+     105,
+     512,
+     0,
+     0,
+     0
+    ],
+    [
+     20,
+     3,
+     5977,
+     0,
+     0
+    ],
+    [
+     1627,
+     0,
+     0,
+     567,
+     3
+    ],
+    [
+     368,
+     0,
+     8,
+     0,
+     199
+    ]
+   ],
+   "per_run_detection": [
+    {
+     "run": "L01",
+     "label": "BruteForce",
+     "flows": 9,
+     "detected": 0.8888888888888888
+    },
+    {
+     "run": "L03",
+     "label": "BruteForce",
+     "flows": 197,
+     "detected": 0.29441624365482233
+    },
+    {
+     "run": "L05",
+     "label": "BruteForce",
+     "flows": 14,
+     "detected": 0.5714285714285714
+    },
+    {
+     "run": "L06",
+     "label": "BruteForce",
+     "flows": 9,
+     "detected": 0.8888888888888888
+    },
+    {
+     "run": "L08",
+     "label": "BruteForce",
+     "flows": 197,
+     "detected": 0.25888324873096447
+    },
+    {
+     "run": "L10",
+     "label": "WebAttack",
+     "flows": 12,
+     "detected": 0.25
+    },
+    {
+     "run": "L102",
+     "label": "BruteForce",
+     "flows": 9,
+     "detected": 0.2222222222222222
+    },
+    {
+     "run": "L104",
+     "label": "BruteForce",
+     "flows": 165,
+     "detected": 0.1696969696969697
+    },
+    {
+     "run": "L107",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 0.375
+    },
+    {
+     "run": "L109",
+     "label": "WebAttack",
+     "flows": 15,
+     "detected": 0.5333333333333333
+    },
+    {
+     "run": "L116",
+     "label": "DoS",
+     "flows": 42,
+     "detected": 0.9285714285714286
+    },
+    {
+     "run": "L118",
+     "label": "PortScan",
+     "flows": 3000,
+     "detected": 0.996
+    },
+    {
+     "run": "L12",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 0.30952380952380953
+    },
+    {
+     "run": "L124",
+     "label": "BruteForce",
+     "flows": 158,
+     "detected": 0.14556962025316456
+    },
+    {
+     "run": "L127",
+     "label": "WebAttack",
+     "flows": 12,
+     "detected": 0.25
+    },
+    {
+     "run": "L129",
+     "label": "WebAttack",
+     "flows": 20,
+     "detected": 0.5
+    },
+    {
+     "run": "L13",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.2
+    },
+    {
+     "run": "L130",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.3
+    },
+    {
+     "run": "L136",
+     "label": "DoS",
+     "flows": 3,
+     "detected": 0.3333333333333333
+    },
+    {
+     "run": "L138",
+     "label": "PortScan",
+     "flows": 3000,
+     "detected": 0.9963333333333333
+    },
+    {
+     "run": "L144",
+     "label": "BruteForce",
+     "flows": 160,
+     "detected": 0.23125
+    },
+    {
+     "run": "L147",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 0.25
+    },
+    {
+     "run": "L149",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 0.42857142857142855
+    },
+    {
+     "run": "L156",
+     "label": "DoS",
+     "flows": 572,
+     "detected": 0.8251748251748252
+    },
+    {
+     "run": "L17",
+     "label": "BruteForce",
+     "flows": 9,
+     "detected": 0.8888888888888888
+    },
+    {
+     "run": "L19",
+     "label": "BruteForce",
+     "flows": 193,
+     "detected": 0.32642487046632124
+    },
+    {
+     "run": "L21",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 0.375
+    },
+    {
+     "run": "L23",
+     "label": "WebAttack",
+     "flows": 46,
+     "detected": 0.2391304347826087
+    },
+    {
+     "run": "L24",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.3
+    },
+    {
+     "run": "L28",
+     "label": "BruteForce",
+     "flows": 16,
+     "detected": 0.5
+    },
+    {
+     "run": "L30",
+     "label": "BruteForce",
+     "flows": 197,
+     "detected": 0.28426395939086296
+    },
+    {
+     "run": "L32",
+     "label": "WebAttack",
+     "flows": 12,
+     "detected": 0.25
+    },
+    {
+     "run": "L34",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 0.42857142857142855
+    },
+    {
+     "run": "L35",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.3
+    },
+    {
+     "run": "L39",
+     "label": "BruteForce",
+     "flows": 9,
+     "detected": 0.8888888888888888
+    },
+    {
+     "run": "L41",
+     "label": "BruteForce",
+     "flows": 193,
+     "detected": 0.24870466321243523
+    },
+    {
+     "run": "L44",
+     "label": "WebAttack",
+     "flows": 12,
+     "detected": 0.25
+    },
+    {
+     "run": "L46",
+     "label": "WebAttack",
+     "flows": 42,
+     "detected": 0.4523809523809524
+    },
+    {
+     "run": "L47",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.3
+    },
+    {
+     "run": "L51",
+     "label": "BruteForce",
+     "flows": 17,
+     "detected": 0.0
+    },
+    {
+     "run": "L53",
+     "label": "BruteForce",
+     "flows": 197,
+     "detected": 0.28426395939086296
+    },
+    {
+     "run": "L56",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 0.375
+    },
+    {
+     "run": "L58",
+     "label": "WebAttack",
+     "flows": 46,
+     "detected": 0.391304347826087
+    },
+    {
+     "run": "L59",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.2
+    },
+    {
+     "run": "L63",
+     "label": "BruteForce",
+     "flows": 16,
+     "detected": 0.5
+    },
+    {
+     "run": "L65",
+     "label": "BruteForce",
+     "flows": 201,
+     "detected": 0.23383084577114427
+    },
+    {
+     "run": "L68",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 0.375
+    },
+    {
+     "run": "L70",
+     "label": "WebAttack",
+     "flows": 46,
+     "detected": 0.32608695652173914
+    },
+    {
+     "run": "L71",
+     "label": "WebAttack",
+     "flows": 10,
+     "detected": 0.3
+    },
+    {
+     "run": "L75",
+     "label": "BruteForce",
+     "flows": 17,
+     "detected": 0.0
+    },
+    {
+     "run": "L77",
+     "label": "BruteForce",
+     "flows": 197,
+     "detected": 0.2131979695431472
+    },
+    {
+     "run": "L80",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 0.375
+    },
+    {
+     "run": "L82",
+     "label": "WebAttack",
+     "flows": 46,
+     "detected": 0.32608695652173914
+    },
+    {
+     "run": "L83",
+     "label": "WebAttack",
+     "flows": 14,
+     "detected": 0.21428571428571427
+    },
+    {
+     "run": "L91",
+     "label": "BruteForce",
+     "flows": 17,
+     "detected": 0.0
+    },
+    {
+     "run": "L94",
+     "label": "WebAttack",
+     "flows": 8,
+     "detected": 0.375
+    }
+   ]
+  }
+ ],
+ "throughput_flows_per_s": 2913.3199341283757,
+ "ms_per_flow_mean": 0.3432510066214839
+}

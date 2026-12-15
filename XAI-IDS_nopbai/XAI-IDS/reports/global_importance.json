@@ -1,0 +1,16 @@
+{
+ "top10_global": {
+  "Dst Port": 1.964400053024292,
+  "Bwd Packet Length Std": 1.0090999603271484,
+  "Flow Duration": 0.626800000667572,
+  "Bwd Init Win Bytes": 0.6055999994277954,
+  "Fwd Packet Length Max": 0.36489999294281006,
+  "Flow IAT Max": 0.25769999623298645,
+  "Packet Length Std": 0.24310000240802765,
+  "Total Length of Bwd Packet": 0.2387000024318695,
+  "Packet Length Mean": 0.22990000247955322,
+  "RST Flag Count": 0.21549999713897705
+ },
+ "top1_share": 0.2061302363872528,
+ "dst_port_rank": 1
+}

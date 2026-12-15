@@ -1,0 +1,117 @@
+{
+ "model": "xgb_C",
+ "accuracy": 0.9999013248058474,
+ "macro_f1": 0.9997784088180339,
+ "per_class": {
+  "BENIGN": {
+   "precision": 0.9998977771169429,
+   "recall": 0.9999767656912903,
+   "f1-score": 0.9999372698442202,
+   "support": 215199.0
+  },
+  "DoS": {
+   "precision": 0.9999739867852869,
+   "recall": 0.9997659297789336,
+   "f1-score": 0.9998699474587733,
+   "support": 38450.0
+  },
+  "PortScan": {
+   "precision": 0.9997887956069487,
+   "recall": 0.9993666543516124,
+   "f1-score": 0.99957768040965,
+   "support": 18947.0
+  },
+  "BruteForce": {
+   "precision": 1.0,
+   "recall": 0.9990147783251232,
+   "f1-score": 0.9995071463775259,
+   "support": 1015.0
+  },
+  "WebAttack": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 14.0
+  }
+ },
+ "f1_ci95": {
+  "BENIGN": [
+   0.9999,
+   1.0
+  ],
+  "DoS": [
+   0.9998,
+   0.9999
+  ],
+  "PortScan": [
+   0.9994,
+   0.9997
+  ],
+  "BruteForce": [
+   0.9985,
+   1.0
+  ],
+  "WebAttack": [
+   1.0,
+   1.0
+  ]
+ },
+ "confusion_matrix": [
+  [
+   215194,
+   1,
+   4,
+   0,
+   0
+  ],
+  [
+   9,
+   38441,
+   0,
+   0,
+   0
+  ],
+  [
+   12,
+   0,
+   18935,
+   0,
+   0
+  ],
+  [
+   1,
+   0,
+   0,
+   1014,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   14
+  ]
+ ],
+ "n_train": 1329559,
+ "n_lab": 36940,
+ "lab_weight": 1.0,
+ "n_features": 76,
+ "extra": "data/lab/lab_unseen_train.parquet",
+ "drop_dst_port": true,
+ "drop_env": true,
+ "grid": [
+  {
+   "max_depth": 6,
+   "best_iteration": 405,
+   "val_macro_f1": 0.9872684315463562
+  },
+  {
+   "max_depth": 10,
+   "best_iteration": 246,
+   "val_macro_f1": 0.9870904480488291
+  }
+ ],
+ "train_seconds": 729.6552231311798,
+ "predict_ms_per_flow": 0.006473502049766321
+}

@@ -1,0 +1,16 @@
+{
+ "top10_global": {
+  "Fwd PSH Flags": 0.6680999994277954,
+  "Bwd Packet Length Mean": 0.6078000068664551,
+  "Bwd Packet Length Std": 0.6061999797821045,
+  "Flow Duration": 0.48240000009536743,
+  "Packet Length Mean": 0.47769999504089355,
+  "Fwd Header Length": 0.4672999978065491,
+  "Fwd RST Flags": 0.4586000144481659,
+  "Total TCP Flow Time": 0.4097999930381775,
+  "Bwd RST Flags": 0.3626999855041504,
+  "Total Length of Bwd Packet": 0.34880000352859497
+ },
+ "top1_share": 0.06740826368331909,
+ "dst_port_rank": null
+}

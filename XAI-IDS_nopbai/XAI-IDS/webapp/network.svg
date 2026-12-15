@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="631pt" height="334pt"
+ viewBox="0.00 0.00 631.00 334.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 319.81)">
+<title>net</title>
+<g id="clust2" class="cluster">
+<title>cluster_lab</title>
+<path fill="none" stroke="#323b48" stroke-dasharray="5,2" d="M20,-8C20,-8 582,-8 582,-8 588,-8 594,-14 594,-20 594,-20 594,-201.65 594,-201.65 594,-207.65 588,-213.65 582,-213.65 582,-213.65 20,-213.65 20,-213.65 14,-213.65 8,-207.65 8,-201.65 8,-201.65 8,-20 8,-20 8,-14 14,-8 20,-8"/>
+<text xml:space="preserve" text-anchor="middle" x="73" y="-16.55" font-family="Segoe UI" font-size="11.00" fill="#9aa4b0">Mạng lab 10.10.10.0/24</text>
+</g>
+<g id="node1" class="node">
+<title>inet</title>
+<ellipse fill="#1b222b" stroke="#323b48" stroke-width="1.5" stroke-dasharray="5,2" cx="214" cy="-283.03" rx="49" ry="22.38"/>
+<text xml:space="preserve" text-anchor="middle" x="214" y="-280.25" font-family="Segoe UI" font-size="12.00" fill="#e6edf3">Internet</text>
+</g>
+<g id="node3" class="node">
+<title>sw</title>
+<polygon fill="#232c38" stroke="#323b48" stroke-width="1.5" points="413.2,-205.65 182.8,-205.65 182.8,-169.65 413.2,-169.65 413.2,-205.65"/>
+<text xml:space="preserve" text-anchor="middle" x="298" y="-184.7" font-family="Segoe UI" font-size="11.00" fill="#c4ccd6">Linux bridge br&#45;xailab</text>
+</g>
+<g id="edge9" class="edge">
+<title>inet&#45;&gt;sw</title>
+<path fill="none" stroke="#323b48" stroke-width="1.5" stroke-dasharray="5,2" d="M232.23,-261.77C247.09,-245.25 267.87,-222.14 282.07,-206.35"/>
+</g>
+<g id="node2" class="node">
+<title>sensor</title>
+<path fill="#1b222b" stroke="#338ced" stroke-width="1.5" d="M422.02,-301.03C422.02,-301.03 339.98,-301.03 339.98,-301.03 333.98,-301.03 327.98,-295.03 327.98,-289.03 327.98,-289.03 327.98,-277.03 327.98,-277.03 327.98,-271.03 333.98,-265.03 339.98,-265.03 339.98,-265.03 422.02,-265.03 422.02,-265.03 428.02,-265.03 434.02,-271.03 434.02,-277.03 434.02,-277.03 434.02,-289.03 434.02,-289.03 434.02,-295.03 428.02,-301.03 422.02,-301.03"/>
+<text xml:space="preserve" text-anchor="middle" x="381" y="-280.25" font-family="Segoe UI" font-size="12.00" fill="#e6edf3">XAI&#45;IDS sensor</text>
+</g>
+<g id="edge10" class="edge">
+<title>sensor&#45;&gt;sw</title>
+<path fill="none" stroke="#338ced" stroke-width="1.5" stroke-dasharray="5,2" d="M358.73,-256.98C344.45,-240.91 326.27,-220.46 313.54,-206.14"/>
+<polygon fill="#338ced" stroke="#338ced" stroke-width="1.5" points="356.47,-258.65 363.88,-262.77 360.66,-254.93 356.47,-258.65"/>
+</g>
+<g id="h&#45;10.10.10.10" class="node">
+<title>kali</title>
+<path fill="#1b222b" stroke="#dc3c3d" stroke-width="1.5" d="M113.53,-98.4C113.53,-98.4 28.47,-98.4 28.47,-98.4 22.47,-98.4 16.48,-92.4 16.48,-86.4 16.48,-86.4 16.48,-74 16.48,-74 16.48,-68 22.48,-62 28.48,-62 28.48,-62 113.53,-62 113.53,-62 119.53,-62 125.53,-68 125.53,-74 125.53,-74 125.53,-86.4 125.53,-86.4 125.53,-92.4 119.53,-98.4 113.53,-98.4"/>
+<text xml:space="preserve" text-anchor="start" x="30.88" y="-80.8" font-family="Segoe UI" font-weight="bold" font-size="12.00" fill="#e6edf3">Kali (attacker)</text>
+<text xml:space="preserve" text-anchor="start" x="42.12" y="-70.7" font-family="Consolas" font-size="10.00" fill="#9aa4b0">10.10.10.10</text>
+</g>
+<g id="edge1" class="edge">
+<title>sw&#45;&gt;kali</title>
+<path fill="none" stroke="#323b48" stroke-width="1.5" d="M260.01,-169C218.23,-149.59 151.47,-118.58 109.5,-99.08"/>
+</g>
+<g id="h&#45;10.10.10.20" class="node">
+<title>victim</title>
+<path fill="#1b222b" stroke="#338ced" stroke-width="1.5" d="M329.27,-98.4C329.27,-98.4 266.73,-98.4 266.73,-98.4 260.73,-98.4 254.72,-92.4 254.72,-86.4 254.72,-86.4 254.72,-74 254.72,-74 254.72,-68 260.73,-62 266.73,-62 266.73,-62 329.27,-62 329.27,-62 335.27,-62 341.27,-68 341.27,-74 341.27,-74 341.27,-86.4 341.27,-86.4 341.27,-92.4 335.27,-98.4 329.27,-98.4"/>
+<text xml:space="preserve" text-anchor="start" x="279.25" y="-80.8" font-family="Segoe UI" font-weight="bold" font-size="12.00" fill="#e6edf3">Victim</text>
+<text xml:space="preserve" text-anchor="start" x="269.12" y="-70.7" font-family="Consolas" font-size="10.00" fill="#9aa4b0">10.10.10.20</text>
+</g>
+<g id="edge2" class="edge">
+<title>sw&#45;&gt;victim</title>
+<path fill="none" stroke="#323b48" stroke-width="1.5" d="M298,-169.24C298,-149.82 298,-118.56 298,-98.99"/>
+</g>
+<g id="h&#45;10.10.10.30" class="node">
+<title>client</title>
+<path fill="#1b222b" stroke="#0aac23" stroke-width="1.5" d="M573.52,-98.4C573.52,-98.4 482.48,-98.4 482.48,-98.4 476.48,-98.4 470.48,-92.4 470.48,-86.4 470.48,-86.4 470.48,-74 470.48,-74 470.48,-68 476.48,-62 482.48,-62 482.48,-62 573.52,-62 573.52,-62 579.52,-62 585.52,-68 585.52,-74 585.52,-74 585.52,-86.4 585.52,-86.4 585.52,-92.4 579.52,-98.4 573.52,-98.4"/>
+<text xml:space="preserve" text-anchor="start" x="484.88" y="-80.8" font-family="Segoe UI" font-weight="bold" font-size="12.00" fill="#e6edf3">Client (benign)</text>
+<text xml:space="preserve" text-anchor="start" x="499.12" y="-70.7" font-family="Consolas" font-size="10.00" fill="#9aa4b0">10.10.10.30</text>
+</g>
+<g id="edge3" class="edge">
+<title>sw&#45;&gt;client</title>
+<path fill="none" stroke="#323b48" stroke-width="1.5" d="M336.5,-169C378.83,-149.59 446.46,-118.58 488.99,-99.08"/>
+</g>
+<g id="e&#45;10.10.10.10&#45;&#45;10.10.10.20" class="edge">
+<title>kali&#45;&gt;victim</title>
+<path fill="none" stroke="none" stroke-width="3" d="M125.98,-64.93C147.02,-60.72 171.29,-57.82 193.5,-59.95 209.32,-61.47 226.31,-64.25 241.89,-67.28"/>
+<polygon fill="none" stroke="none" stroke-width="3" points="241.19,-70 249.59,-68.84 242.3,-64.51 241.19,-70"/>
+<text xml:space="preserve" text-anchor="middle" x="190.12" y="-65.8" font-family="Segoe UI" font-size="12.00" fill="transparent">0</text>
+</g>
+<g id="e&#45;10.10.10.10&#45;&#45;10.10.10.30" class="edge">
+<title>kali&#45;&gt;client</title>
+<path fill="none" stroke="none" stroke-width="3" d="M113.4,-99.1C146.69,-112.86 194.62,-130.32 238.62,-137.65 320.4,-151.27 414.44,-124.71 472.55,-103.32"/>
+<polygon fill="none" stroke="none" stroke-width="3" points="473.29,-106.04 479.78,-100.6 471.31,-100.8 473.29,-106.04"/>
+<text xml:space="preserve" text-anchor="middle" x="242" y="-131.25" font-family="Segoe UI" font-size="12.00" fill="transparent">0</text>
+</g>
+<g id="e&#45;10.10.10.20&#45;&#45;10.10.10.10" class="edge">
+<title>victim&#45;&gt;kali</title>
+<path fill="none" stroke="none" stroke-width="3" d="M254.29,-80.2C221.52,-80.2 176.05,-80.2 138.6,-80.2"/>
+<polygon fill="none" stroke="none" stroke-width="3" points="138.78,-77.4 130.78,-80.2 138.78,-83 138.78,-77.4"/>
+<text xml:space="preserve" text-anchor="middle" x="190.12" y="-89.05" font-family="Segoe UI" font-size="12.00" fill="transparent">0</text>
+</g>
+<g id="e&#45;10.10.10.20&#45;&#45;10.10.10.30" class="edge">
+<title>victim&#45;&gt;client</title>
+<path fill="none" stroke="none" stroke-width="3" d="M341.8,-80.2C374.47,-80.2 419.78,-80.2 457.53,-80.2"/>
+<polygon fill="none" stroke="none" stroke-width="3" points="457.47,-83 465.47,-80.2 457.47,-77.4 457.47,-83"/>
+<text xml:space="preserve" text-anchor="middle" x="405.88" y="-89.05" font-family="Segoe UI" font-size="12.00" fill="transparent">0</text>
+</g>
+<g id="e&#45;10.10.10.30&#45;&#45;10.10.10.20" class="edge">
+<title>client&#45;&gt;victim</title>
+<path fill="none" stroke="none" stroke-width="3" d="M469.78,-64.52C448.66,-60.5 424.58,-57.83 402.5,-59.95 386.68,-61.47 369.69,-64.25 354.11,-67.28"/>
+<polygon fill="none" stroke="none" stroke-width="3" points="353.7,-64.51 346.41,-68.84 354.81,-70 353.7,-64.51"/>
+<text xml:space="preserve" text-anchor="middle" x="405.88" y="-65.8" font-family="Segoe UI" font-size="12.00" fill="transparent">0</text>
+</g>
+</g>
+</svg>

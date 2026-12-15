@@ -1,0 +1,179 @@
+{
+ "source": "lab",
+ "model": "B",
+ "n_flows": 200,
+ "k": 5,
+ "shap_ms_per_flow": 1.3836004998302087,
+ "overall": {
+  "jaccard_shap_lime": 0.2324404761904762,
+  "spearman": 0.14023260828293344,
+  "lime_stability": 0.5329265873015873,
+  "faith_drop_shap_topk": 0.8086728258353924,
+  "faith_drop_random_k": 0.05688434816896915,
+  "lime_ms": 1286.7861949990038
+ },
+ "per_class": {
+  "BruteForce": {
+   "jaccard_shap_lime": 0.265,
+   "spearman": 0.31665134361080155,
+   "lime_stability": 0.5049206349206349,
+   "faith_drop_shap_topk": 0.6576953417748519,
+   "faith_drop_random_k": 0.015080410242080688,
+   "lime_ms": 1273.3440179983154
+  },
+  "DoS": {
+   "jaccard_shap_lime": 0.06357142857142857,
+   "spearman": 0.22522762218724882,
+   "lime_stability": 0.4663095238095238,
+   "faith_drop_shap_topk": 0.7334489392163231,
+   "faith_drop_random_k": 0.061911452710628506,
+   "lime_ms": 1273.4651600033976
+  },
+  "PortScan": {
+   "jaccard_shap_lime": 0.31666666666666665,
+   "spearman": 0.356656684858938,
+   "lime_stability": 0.6438095238095238,
+   "faith_drop_shap_topk": 0.8781743364036083,
+   "faith_drop_random_k": 0.1309694105386734,
+   "lime_ms": 1293.8779320032336
+  },
+  "WebAttack": {
+   "jaccard_shap_lime": 0.2845238095238095,
+   "spearman": -0.33760521752525463,
+   "lime_stability": 0.5166666666666666,
+   "faith_drop_shap_topk": 0.965372685946786,
+   "faith_drop_random_k": 0.01957611918449402,
+   "lime_ms": 1306.4576699910685
+  }
+ },
+ "examples": [
+  {
+   "class": "BruteForce",
+   "method": "shap",
+   "top_features": [
+    {
+     "feature": "Fwd PSH Flags",
+     "value": 12.0,
+     "contribution": 4.0309
+    },
+    {
+     "feature": "PSH Flag Count",
+     "value": 22.0,
+     "contribution": 2.1126
+    },
+    {
+     "feature": "Fwd Packet Length Max",
+     "value": 976.0,
+     "contribution": 0.9368
+    },
+    {
+     "feature": "FIN Flag Count",
+     "value": 0.0,
+     "contribution": 0.7397
+    },
+    {
+     "feature": "Bwd Packet Length Max",
+     "value": 1112.0,
+     "contribution": 0.6798
+    }
+   ],
+   "summary": "BruteForce chủ yếu do Fwd PSH Flags=12, PSH Flag Count=22, Fwd Packet Length Max=976"
+  },
+  {
+   "class": "WebAttack",
+   "method": "shap",
+   "top_features": [
+    {
+     "feature": "Flow Bytes/s",
+     "value": 2694022.0,
+     "contribution": 1.8118
+    },
+    {
+     "feature": "Bwd Packet Length Mean",
+     "value": 4829.4443359375,
+     "contribution": 1.5872
+    },
+    {
+     "feature": "Bwd Packet Length Std",
+     "value": 6267.62158203125,
+     "contribution": 1.257
+    },
+    {
+     "feature": "Packet Length Mean",
+     "value": 2303.105224609375,
+     "contribution": 0.9233
+    },
+    {
+     "feature": "Total Length of Fwd Packet",
+     "value": 294.0,
+     "contribution": 0.9029
+    }
+   ],
+   "summary": "WebAttack chủ yếu do Flow Bytes/s=2.69402e+06, Bwd Packet Length Mean=4829.44, Bwd Packet Length Std=6267.62"
+  },
+  {
+   "class": "PortScan",
+   "method": "shap",
+   "top_features": [
+    {
+     "feature": "Flow Duration",
+     "value": 6.0,
+     "contribution": 1.224
+    },
+    {
+     "feature": "Packet Length Mean",
+     "value": 0.0,
+     "contribution": 0.8817
+    },
+    {
+     "feature": "Packet Length Max",
+     "value": 0.0,
+     "contribution": 0.341
+    },
+    {
+     "feature": "Total TCP Flow Time",
+     "value": 6.0,
+     "contribution": -0.2962
+    },
+    {
+     "feature": "Bwd Packets/s",
+     "value": 166666.671875,
+     "contribution": -0.2713
+    }
+   ],
+   "summary": "PortScan chủ yếu do Flow Duration=6, Packet Length Mean=0, Packet Length Max=0"
+  },
+  {
+   "class": "DoS",
+   "method": "shap",
+   "top_features": [
+    {
+     "feature": "Fwd IAT Mean",
+     "value": 10030792.0,
+     "contribution": 1.0674
+    },
+    {
+     "feature": "Fwd PSH Flags",
+     "value": 2.0,
+     "contribution": 1.0262
+    },
+    {
+     "feature": "FIN Flag Count",
+     "value": 0.0,
+     "contribution": 0.8806
+    },
+    {
+     "feature": "Bwd Packet Length Mean",
+     "value": 0.0,
+     "contribution": -0.6469
+    },
+    {
+     "feature": "Total Length of Bwd Packet",
+     "value": 0.0,
+     "contribution": -0.6064
+    }
+   ],
+   "summary": "DoS chủ yếu do Fwd IAT Mean=1.00308e+07, Fwd PSH Flags=2, FIN Flag Count=0"
+  }
+ ]
+}

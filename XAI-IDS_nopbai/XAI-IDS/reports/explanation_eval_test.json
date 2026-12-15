@@ -1,0 +1,179 @@
+{
+ "source": "test",
+ "model": "A",
+ "n_flows": 164,
+ "k": 5,
+ "shap_ms_per_flow": 0.9908024392022592,
+ "overall": {
+  "jaccard_shap_lime": 0.2735675571041425,
+  "spearman": -0.026764359134096055,
+  "lime_stability": 0.465870596205962,
+  "faith_drop_shap_topk": 0.9587572941652469,
+  "faith_drop_random_k": 0.03132024679685057,
+  "lime_ms": 1339.7342469507726
+ },
+ "per_class": {
+  "BruteForce": {
+   "jaccard_shap_lime": 0.26666666666666666,
+   "spearman": 0.09928462050966207,
+   "lime_stability": 0.616547619047619,
+   "faith_drop_shap_topk": 0.9982987894411781,
+   "faith_drop_random_k": 0.07378478108905256,
+   "lime_ms": 1338.5103859961964
+  },
+  "DoS": {
+   "jaccard_shap_lime": 0.2257142857142857,
+   "spearman": -0.269701193092747,
+   "lime_stability": 0.22674603174603175,
+   "faith_drop_shap_topk": 0.993017371784772,
+   "faith_drop_random_k": 0.02573959231376648,
+   "lime_ms": 1346.580017998349
+  },
+  "PortScan": {
+   "jaccard_shap_lime": 0.3369047619047619,
+   "spearman": 0.18677766160113035,
+   "lime_stability": 0.5546428571428571,
+   "faith_drop_shap_topk": 0.87344757322222,
+   "faith_drop_random_k": 0.00039859652519226075,
+   "lime_ms": 1341.5303579997271
+  },
+  "WebAttack": {
+   "jaccard_shap_lime": 0.2429138321995465,
+   "spearman": -0.37195781063528743,
+   "lime_stability": 0.46471088435374147,
+   "faith_drop_shap_topk": 0.999857822906571,
+   "faith_drop_random_k": 0.010026569877352034,
+   "lime_ms": 1313.2413143009346
+  }
+ },
+ "examples": [
+  {
+   "class": "PortScan",
+   "method": "shap",
+   "top_features": [
+    {
+     "feature": "Flow Duration",
+     "value": 46.0,
+     "contribution": 2.0703
+    },
+    {
+     "feature": "Dst Port",
+     "value": 3007.0,
+     "contribution": 1.8592
+    },
+    {
+     "feature": "Fwd Packet Length Max",
+     "value": 0.0,
+     "contribution": 1.0135
+    },
+    {
+     "feature": "Flow IAT Max",
+     "value": 46.0,
+     "contribution": 0.8641
+    },
+    {
+     "feature": "Bwd Packets/s",
+     "value": 21739.130859375,
+     "contribution": 0.7411
+    }
+   ],
+   "summary": "PortScan chủ yếu do Flow Duration=46, Dst Port=3007, Fwd Packet Length Max=0"
+  },
+  {
+   "class": "DoS",
+   "method": "shap",
+   "top_features": [
+    {
+     "feature": "Bwd Packet Length Std",
+     "value": 3771.379638671875,
+     "contribution": 3.2967
+    },
+    {
+     "feature": "Bwd Init Win Bytes",
+     "value": 229.0,
+     "contribution": 1.7111
+    },
+    {
+     "feature": "Total Length of Bwd Packet",
+     "value": 11595.0,
+     "contribution": 0.6997
+    },
+    {
+     "feature": "Packet Length Std",
+     "value": 2567.986083984375,
+     "contribution": 0.6549
+    },
+    {
+     "feature": "FIN Flag Count",
+     "value": 1.0,
+     "contribution": 0.4065
+    }
+   ],
+   "summary": "DoS chủ yếu do Bwd Packet Length Std=3771.38, Bwd Init Win Bytes=229, Total Length of Bwd Packet=11595"
+  },
+  {
+   "class": "WebAttack",
+   "method": "shap",
+   "top_features": [
+    {
+     "feature": "Fwd PSH Flags",
+     "value": 101.0,
+     "contribution": 5.1789
+    },
+    {
+     "feature": "Fwd Packet Length Std",
+     "value": 228.4321746826172,
+     "contribution": 3.3161
+    },
+    {
+     "feature": "Fwd Act Data Pkts",
+     "value": 101.0,
+     "contribution": 1.0422
+    },
+    {
+     "feature": "Fwd Packet Length Max",
+     "value": 602.0,
+     "contribution": 0.9938
+    },
+    {
+     "feature": "Subflow Fwd Bytes",
+     "value": 142.0,
+     "contribution": 0.6249
+    }
+   ],
+   "summary": "WebAttack chủ yếu do Fwd PSH Flags=101, Fwd Packet Length Std=228.432, Fwd Act Data Pkts=101"
+  },
+  {
+   "class": "BruteForce",
+   "method": "shap",
+   "top_features": [
+    {
+     "feature": "Dst Port",
+     "value": 21.0,
+     "contribution": 9.0998
+    },
+    {
+     "feature": "Down/Up Ratio",
+     "value": 1.545454502105713,
+     "contribution": 1.0195
+    },
+    {
+     "feature": "Fwd PSH Flags",
+     "value": 7.0,
+     "contribution": 0.7539
+    },
+    {
+     "feature": "Bwd IAT Std",
+     "value": 1207431.375,
+     "contribution": 0.2787
+    },
+    {
+     "feature": "Bwd PSH Flags",
+     "value": 7.0,
+     "contribution": 0.246
+    }
+   ],
+   "summary": "BruteForce chủ yếu do Dst Port=21, Down/Up Ratio=1.54545, Fwd PSH Flags=7"
+  }
+ ]
+}

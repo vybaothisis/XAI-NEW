@@ -1,0 +1,36 @@
+{
+ "raw_rows": 2099976,
+ "duplicate_rows_dropped": 263361,
+ "kept_rows": 1835832,
+ "split": "per-class time blocks of 1min, 70/15/15 by rows",
+ "n_features": 80,
+ "dropped_constant": [],
+ "dropped_duplicate": [
+  "Average Packet Size",
+  "Fwd Segment Size Avg",
+  "Bwd Segment Size Avg"
+ ],
+ "class_counts": {
+  "train": {
+   "BENIGN": 1003139,
+   "DoS": 187314,
+   "PortScan": 97248,
+   "BruteForce": 4845,
+   "WebAttack": 73
+  },
+  "val": {
+   "BENIGN": 216248,
+   "DoS": 41014,
+   "PortScan": 11236,
+   "BruteForce": 1073,
+   "WebAttack": 17
+  },
+  "test": {
+   "BENIGN": 215199,
+   "DoS": 38450,
+   "PortScan": 18947,
+   "BruteForce": 1015,
+   "WebAttack": 14
+  }
+ }
+}
